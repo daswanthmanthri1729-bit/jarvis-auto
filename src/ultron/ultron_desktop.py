@@ -62,7 +62,9 @@ _DEFAULTS = {
     "wake_threshold": 0.5,
     "follow_up_s": 8,
     "pause_s": 1.1,
-    "style": "full",  # "full": the HUD window opens when called; "siri": a small popup instead
+    # When called: "both" = the Siri-style popup and the HUD window, "siri" = only the
+    # popup, "full" = only the HUD window.
+    "style": "both",
 }
 _HALLUCINATION = re.compile(
     r"^\W*(thank you|thanks for watching|you|bye|\.+|okay)\W*$", re.I
@@ -508,7 +510,23 @@ class Brain:
             self.mouth.say(_persona(pending))
         # History goes back to the cloud, so it keeps "my creator" (no name).
         self.history.append({"role": "assistant", "content": full.strip()})
+        save_chat(text, full.strip())
         return full
+
+
+def save_chat(said: str, reply: str) -> None:
+    """Keep the voice chat in the app's History, like the chats typed in the app."""
+    import uuid
+
+    ts = time.time()
+    entries = [
+        {"id": f"voice-{uuid.uuid4()}", "ts": ts, "role": "user", "text": said},
+        {"id": f"voice-{uuid.uuid4()}", "ts": ts + 0.001, "role": "ultron", "text": reply},
+    ]
+    try:
+        httpx.post(f"{API}/v1/ultron/history", json={"entries": entries}, timeout=5)
+    except Exception:
+        log.warning("Couldn't save the chat to History", exc_info=True)
 
 
 # -- ears ------------------------------------------------------------------------------------
@@ -1070,7 +1088,7 @@ class Widget:
         now, active = time.time(), state in self.ACTIVE
         if active:
             self.pop_active = now
-        on = self.app.s.get("style") == "siri"
+        on = self.app.s.get("style", "both") in ("siri", "both")
         alpha = popup_alpha(active, now - self.pop_active) if on else 0.0
         if not alpha:
             if self.pop_shown:
@@ -1348,8 +1366,9 @@ class UltronApp:
                             radio=True,
                         )
                         for name, label in (
-                            ("full", "Full HUD window"),
-                            ("siri", "Siri-style popup"),
+                            ("both", "Both: popup and HUD window"),
+                            ("siri", "Siri-style popup only"),
+                            ("full", "Full HUD window only"),
                         )
                     )
                 ),

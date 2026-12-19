@@ -8,7 +8,7 @@ The only thing removed is the 77 MB macOS Ollama binary, which a Windows laptop 
 1. Install [Git](https://git-scm.com/download/win), then clone this repo and open the folder.
 2. Double-click **`Setup Ultron.cmd`**. It installs uv and Node.js (via winget) if they are missing, then the Python and frontend dependencies.
 3. Get a free key at [build.nvidia.com](https://build.nvidia.com) and follow README steps 3 and 4 (the free model router).
-4. Double-click **`Add API key.cmd`**, pick the online brain (1 = OpenRouter, 2 = NVIDIA, 3 = Gemini), and paste your key. You won't see it as you paste; that's on purpose. It is saved in `C:\Users\<you>\.openjarvis\cloud-keys.env`, outside the repo, so it is never committed. Then quit Ultron from the tray and start it again. Other keys (Telegram, Zerodha and so on) go in that same file; see README "Keys".
+4. Open Ultron and click the **key icon** at the top (API keys): choose the brain, paste its key, Save. Or double-click **`Add API key.cmd`**, pick the online brain (1 = OpenRouter, 2 = NVIDIA, 3 = Gemini), and paste your key. You won't see it as you paste; that's on purpose. It is saved in `C:\Users\<you>\.openjarvis\cloud-keys.env`, outside the repo, so it is never committed. Then quit Ultron from the tray and start it again. Other keys (Telegram, Zerodha and so on) go in that same file; see README "Keys".
 5. Double-click **`Start Ultron.cmd`** and say *"Ultron, what's the weather?"*
 
 Laptop tips: plug in the charger the first time (the first run downloads speech models).
@@ -173,10 +173,21 @@ GPL tools are fine for personal use. Only pick them if you plan to share your ch
 - Say **"Optimus"** (or "Hey Optimus, ...") as well as "Ultron". The HUD window jumps to the front, so you see it listen and then answer out loud.
 - Ultron's core is your energy-core picture (`frontend/public/ultron-core.jpg`). It turns slowly, spins faster while thinking, brightens while listening, and swells and glows with the voice while it speaks. Around it are pieces from the J.A.R.V.I.S picture, in orange: turning HUD rings, voice bars at its sides that move while it speaks or hears you, a moving floor grid, and circuit lines with gauges in the bottom corners. To go back to the neural orb: Settings → Core. To pick another colour: Settings → Theme.
 
-**Two styles when you call Ultron.** Right-click the Ultron tray icon → **Look when called**:
+**How Ultron shows up when you call it.** Right-click the Ultron tray icon → **Look when called**:
 
-- **Full HUD window** (the default): the big HUD window above comes to the front.
-- **Siri-style popup**: no big window. A small dark card appears at the top right with the orb and one line of text: "Listening…", then your words, then Ultron's answer as it speaks. It glows while listening, moves with the voice while speaking, stays a few seconds after the answer (so you can ask a follow-up), then fades away. Click the card to open the full HUD. In this style the HUD also doesn't open by itself when Ultron starts.
+- **Both** (the default): a small Siri-style card pops up at the top right *and* the full HUD window comes to the front.
+- **Siri-style popup only**: just the card. It shows the orb and one line of text ("Listening…", then your words, then Ultron's answer), glows while listening, moves with the voice while speaking, stays a few seconds after the answer (for a follow-up), then fades. Click it to open the full HUD. The HUD also doesn't open by itself when Ultron starts.
+- **Full HUD window only**: just the big window, no card.
+
+## 7b. Control Ultron from the app: keys, permissions, chats
+
+Three icons at the top of the Ultron window:
+
+- **Key icon: API keys.** Choose which brain answers you (OpenRouter, NVIDIA, Gemini, OpenAI, Claude, DeepSeek, GLM) and paste its key. It works from your next question, no restart. Also Tavily (web search), Telegram, Composio, n8n and Gmail; those need Ultron restarted from the tray. Keys are saved only on this PC (`.openjarvis\cloud-keys.env`), and the app only ever shows their last 4 characters. Zerodha's real-money keys stay in the trading folder's `.env` on purpose (section 3).
+- **Shield icon: Permissions.** One switch per ability: apps and websites, typing and clicking, web, files, lock and power, email, reminders, media, video, team agents, trading. Off: Ultron says it isn't allowed. **Ask first** off: it does risky steps (closing apps, shutting down, moving files, clicking buttons that may send or delete) without waiting for your yes. **Allow everything, don't ask** turns all of it on at once. Real-money trades and sending email always ask, whatever you set.
+- **Chat icon: Chats.** Every chat, typed in the app or spoken to the tray app, newest first, grouped by day, with search. **Delete all chats** clears them.
+
+Keys, permissions and deleting chats work only on this PC, not from the phone. With the owner lock on, only your own window can change them.
 
 ## 8. Blender
 

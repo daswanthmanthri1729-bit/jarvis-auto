@@ -16,13 +16,9 @@ PROVIDERS = {
 
 
 def save(path: Path, provider: str, key: str) -> None:
-    name = PROVIDERS[provider][0]
-    lines = path.read_text(encoding="utf-8-sig").splitlines() if path.exists() else []
-    drop = (name + "=", "ULTRON_PROVIDER=")
-    lines = [ln for ln in lines if not ln.strip().startswith(drop)]
-    lines += [f"{name}={key}", f"ULTRON_PROVIDER={provider}"]
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    from ultron.server.control import save_keys
+
+    save_keys(path, {PROVIDERS[provider][0]: key, "ULTRON_PROVIDER": provider})
 
 
 def main() -> int:

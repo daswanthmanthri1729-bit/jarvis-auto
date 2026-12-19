@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { useNavigate } from 'react-router';
-import { ChevronDown, Crosshair, Eye, History, Mic, MicOff, Send, Settings2, Square, X } from 'lucide-react';
+import { ChevronDown, Crosshair, Eye, History, KeyRound, MessagesSquare, Mic, MicOff, Send, Settings2, ShieldCheck, Square, X } from 'lucide-react';
 import { authHeaders, synthesizeSpeech, transcribeAudio } from '../lib/api';
 import { checkLink, fetchHistory, hub, isSynced, listenOnce, loadLink, logTurn, onPhone, saveLink, speakNative, stopNative, type PhoneLink } from '../lib/phone';
 import { drawSphere, fire, makeMesh } from '../lib/neuralSphere';
@@ -11,6 +11,7 @@ import { useSupporter } from '../lib/early';
 import { checkKey, saveKey } from '../lib/license';
 import { NeuralOrb } from '../lib/neuralOrb';
 import { UltronTour, VOICE } from '../components/UltronTour';
+import { ChatsDrawer, KeysDrawer, PermissionsDrawer } from '../components/UltronControl';
 import { IN_APP, VisionMode, visionFrame } from '../components/VisionMode';
 import { OrbParams, demoFrame, resolveOrbState, splitStatusFrames, type Effort, type OrbEvent, type OrbState } from '../lib/orbStates';
 
@@ -312,6 +313,8 @@ export function UltronPage() {
   }, []);
   type Action = { ts: number; channel: string; tool: string; args: string; result: string };
   const [actions, setActions] = useState<Action[] | null>(null);
+  // The control screens: API keys, permissions and saved chats.
+  const [control, setControl] = useState<'keys' | 'perms' | 'chats' | null>(null);
   const openActions = useCallback(() => {
     setActions([]);
     fetch(hub() + '/v1/ultron/actions?limit=150', { headers: authHeaders() })
@@ -1490,6 +1493,15 @@ export function UltronPage() {
           >
             <Eye size={18} />
           </button>
+          <button className="jv-icon" onClick={() => setControl('chats')} aria-label="Chats" title="Your saved chats">
+            <MessagesSquare size={18} />
+          </button>
+          <button className="jv-icon" onClick={() => setControl('keys')} aria-label="API keys" title="API keys">
+            <KeyRound size={18} />
+          </button>
+          <button className="jv-icon" onClick={() => setControl('perms')} aria-label="Permissions" title="What Ultron may do">
+            <ShieldCheck size={18} />
+          </button>
           <button className="jv-icon" onClick={openActions} aria-label="Activity log" title="Everything Ultron did">
             <History size={18} />
           </button>
@@ -1750,6 +1762,9 @@ export function UltronPage() {
         </div>
       )}
 
+      {control === 'keys' && <KeysDrawer onClose={() => setControl(null)} />}
+      {control === 'perms' && <PermissionsDrawer onClose={() => setControl(null)} />}
+      {control === 'chats' && <ChatsDrawer onClose={() => setControl(null)} />}
       {tour !== null && <UltronTour key={tour} start={tour} onClose={closeTour} />}
       {support && tour === null && (
         <div className="jv-scrim jv-tour-scrim" onClick={closeSupport}>
@@ -2416,7 +2431,18 @@ const CSS = `
 .jv-drawer label,.jv-drawer fieldset{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;border:0;font-size:14px;color:var(--muted)}
 .jv-drawer legend{margin-bottom:8px}
 .jv-drawer output{float:right;color:var(--text)}
-.jv-drawer select,.jv-drawer label>input:not([type]){height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#0a1a22;color:var(--text);font-size:15px}
+.jv-keyrow{display:flex;gap:8px;flex-wrap:wrap}
+.jv-keyrow input{flex:1;min-width:0}
+.jv-keyrow .jv-reset{padding:0 14px}
+.jv-ok{color:var(--acc)}
+.jv-msg{color:var(--text)}
+.jv-perms{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.jv-perms li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 12px;border:1px solid var(--line);border-radius:8px}
+.jv-sub{font-size:13px;white-space:nowrap}
+.jv-day h3{margin:4px 0 8px;font-size:13px;color:var(--acc);font-weight:600}
+.jv-actions .jv-day ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.jv-day li.jv-you{border-style:dashed}
+.jv-drawer select,.jv-drawer label>input:not([type]),.jv-drawer input[type=password],.jv-drawer input[type=search],.jv-drawer input[type=text]{height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#0a1a22;color:var(--text);font-size:15px}
 .jv-drawer input[type=range]{accent-color:var(--acc);height:28px}
 .jv-check{flex-direction:row!important;align-items:center;gap:12px!important;min-height:44px;color:var(--text)!important}
 .jv-check input{width:20px;height:20px;accent-color:var(--acc)}

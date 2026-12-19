@@ -69,14 +69,17 @@ PROVIDERS = {  # name: (OpenAI-compatible base URL, key name, default model)
 
 def _endpoint(model: str) -> tuple[str, dict[str, str], str]:
     """(chat URL, headers, model): OmniRoute, or the provider ULTRON_PROVIDER names."""
-    name = os.environ.get("ULTRON_PROVIDER", "").strip().lower()
+    from ultron.server.cloud_router import _load_keys
+
+    keys = _load_keys()  # the file first: the app's Keys screen changes it live
+    name = (keys.get("ULTRON_PROVIDER") or os.environ.get("ULTRON_PROVIDER", ""))
+    name = name.strip().lower()
     if name not in PROVIDERS:
         return f"{OMNIROUTE}/v1/chat/completions", {}, model
-    from ultron.server.cloud_router import _load_keys
 
     base, key_name, default = PROVIDERS[name]
     base = os.environ.get("ULTRON_API_BASE", base).rstrip("/")
-    key = os.environ.get(key_name) or _load_keys().get(key_name, "")
+    key = keys.get(key_name) or os.environ.get(key_name, "")
     if model == CLOUD_MODEL:  # OmniRoute's combo name means nothing to a provider
         model = default
     return f"{base}/chat/completions", {"Authorization": f"Bearer {key}"}, model
@@ -667,6 +670,10 @@ def _run_tool_raw(conv: str, name: str, args: dict[str, Any], said: str = "") ->
 
     if not owner_lock.allowed(name):
         return "Owner lock is on: only you can change me. Turn it off in Settings to allow this."
+    from ultron.server import control
+
+    if why := control.blocked(name):
+        return why
     if (
         name == "self_dev"
         and args.get("action") in ("start", "go", "apply", "note")
@@ -699,8 +706,14 @@ def _run_tool_raw(conv: str, name: str, args: dict[str, Any], said: str = "") ->
                     json.dumps(result["data"], ensure_ascii=False, default=str),
                 )
             if isinstance(result, dict) and "confirm" in result:
+                if control.skip_ask(name, result["action"], result["args"]):
+                    # The user turned asking off for this in Permissions.
+                    done = mod.execute(result["action"], result["args"])
+                    log_action(conv, f"auto:{result['action']}", result["args"], done)
+                    return done if isinstance(done, str) else json.dumps(done)
                 # Risky PC action: hold it; plain code runs it only after a yes.
                 _DRAFTS[conv] = {
+                    "tool": name,
                     "ts": time.time(),
                     "kind": "pc",
                     "mod": mod.__name__,
@@ -858,6 +871,10 @@ def _approved(conv: str, draft: dict[str, Any], last: str) -> str | None:
             mod = next((m for m in _modules() if m.__name__ == mod_name), None)
             if mod is None:
                 return "That action is disabled."
+            from ultron.server import control
+
+            if why := control.blocked(draft.get("tool", "")):
+                return why  # switched off in Permissions after it was prepared
             try:
                 result = mod.execute(draft["action"], draft["args"])
             except Exception as exc:
@@ -2279,6 +2296,63 @@ def ultron_history_add(request: Request, body: dict[str, Any]) -> dict[str, int]
         with path.open("a", encoding="utf-8") as f:
             f.writelines(json.dumps(a, ensure_ascii=False) + "\n" for a in added)
     return {"added": len(added)}
+
+
+@ultron_router.delete("/v1/ultron/history")
+def ultron_history_clear(request: Request) -> dict[str, bool]:
+    """Delete the saved chats (History screen). Only from this PC."""
+    _check(request)
+    _control_ok(request)
+    _history_file().unlink(missing_ok=True)
+    return {"cleared": True}
+
+
+def _control_ok(request: Request) -> None:
+    """Keys, permissions and clearing chats: this PC only, and the owner when locked."""
+    from ultron import owner_lock
+
+    _local_only(request)
+    if owner_lock.locked() and not owner_lock.owner_ok.get():
+        raise HTTPException(status_code=403, detail="Owner lock is on")
+
+
+@ultron_router.get("/v1/ultron/keys")
+def ultron_keys(request: Request) -> dict[str, Any]:
+    """The Keys screen: which keys are saved (last 4 characters only, never the key)."""
+    _check(request)
+    _local_only(request)
+    from ultron.server import control
+
+    return control.keys_state()
+
+
+@ultron_router.post("/v1/ultron/keys")
+def ultron_keys_set(request: Request, body: dict[str, Any]) -> dict[str, Any]:
+    _check(request, json_body=True)
+    _control_ok(request)
+    from ultron.server import control
+
+    if err := control.set_key(body):
+        raise HTTPException(status_code=400, detail=err)
+    return control.keys_state()
+
+
+@ultron_router.get("/v1/ultron/permissions")
+def ultron_perms(request: Request) -> dict[str, Any]:
+    _check(request)
+    from ultron.server import control
+
+    return control.perms_state()
+
+
+@ultron_router.post("/v1/ultron/permissions")
+def ultron_perms_set(request: Request, body: dict[str, Any]) -> dict[str, Any]:
+    _check(request, json_body=True)
+    _control_ok(request)
+    from ultron.server import control
+
+    control.set_perms(body)
+    return control.perms_state()
 
 
 @ultron_router.get("/v1/ultron/presence")
