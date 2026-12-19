@@ -1,6 +1,6 @@
 // Each command is implemented in Kotlin (android/src/main/java/VoicePlugin.kt).
 const COMMANDS: &[&str] = &[
-    "listen", "speak", "stop", "call", "sms", "whatsapp", "contacts", "set_link", "alerts",
+    "listen", "speak", "stop", "call", "sms", "whatsapp", "contacts", "set_link", "alerts", "control",
 ];
 
 fn main() {

@@ -104,3 +104,16 @@ def test_chats_can_be_cleared(home):
     assert len(c.get("/v1/ultron/history").json()["entries"]) == 1
     assert c.delete("/v1/ultron/history").json() == {"cleared": True}
     assert c.get("/v1/ultron/history").json()["entries"] == []
+
+
+def test_phone_think_lends_the_brain_without_tools(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(
+        ultron_brain, "_chat", lambda msgs, tools: seen.update(msgs=msgs, tools=tools) or {"content": '{"do":"done"}'}
+    )
+    c = _client()
+    r = c.post("/v1/ultron/phone/think", json={"messages": [{"role": "tool", "content": "x" * 9000}]})
+    assert r.json() == {"text": '{"do":"done"}'}
+    assert seen["tools"] is False and seen["msgs"][0]["role"] == "user" and len(seen["msgs"][0]["content"]) == 8000
+    assert c.post("/v1/ultron/phone/think", json={"messages": []}).status_code == 400
+    assert _client("http://evil.example").post("/v1/ultron/phone/think", json={"messages": [{}]}).status_code == 403

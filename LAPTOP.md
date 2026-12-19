@@ -328,6 +328,12 @@ Ultron only presses Send when WhatsApp or Phone Link is the window in front. If 
 
 **New messages:** once the Ultron Android app is installed with notification access, it tells the laptop when a WhatsApp, SMS or missed call comes in, and Ultron says *"Sir, a WhatsApp message from Mom."* It says who it's from, never the message itself. Windows doesn't let Ultron read other apps' notifications, so this needs the phone app.
 
+## 13b. Ultron controls the whole PC and phone
+
+- **PC:** Ultron opens and closes apps, browses in its own Edge window, and clicks, types and presses keys in any Windows app ("open Settings and turn on night light").
+- **Phone:** the Android app can do the same on the phone after you turn on *Phone control* (Settings > Phone in the app, then Accessibility). Say *"open WhatsApp and show my chats"* or *"turn on dark mode"*. See `mobile/README.md`.
+- **Safety, on both:** anything that sends, pays, buys or deletes waits for your spoken yes. Passwords are never typed.
+
 ## 14. Startup mode: the team as a founding team
 
 Four more team members work like a small startup team. Each one uses ready-made skills from licensed repos:

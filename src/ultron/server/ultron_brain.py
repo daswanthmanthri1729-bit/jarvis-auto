@@ -2387,6 +2387,25 @@ def ultron_notify(request: Request, body: dict[str, Any]) -> dict[str, bool]:
     return {"spoken": bool(say)}
 
 
+@ultron_router.post("/v1/ultron/phone/think")
+def ultron_phone_think(request: Request, body: dict[str, Any]) -> dict[str, str]:
+    """One phone-control step for the paired phone: the brain picks the next tap or key.
+
+    The phone runs the loop and its safety checks (phoneControl.ts); this only lends it
+    the brain, so the key never leaves the PC. No tools: the answer is text.
+    """
+    _check(request, json_body=True)
+    msgs = body.get("messages")
+    if not isinstance(msgs, list) or not 1 <= len(msgs) <= 4:
+        raise HTTPException(status_code=400, detail="messages: 1 to 4")
+    clean = [
+        {"role": "system" if m.get("role") == "system" else "user", "content": str(m.get("content", ""))[:8000]}
+        for m in msgs
+        if isinstance(m, dict)
+    ]
+    return {"text": str(_chat(clean, tools=False).get("content") or "")}
+
+
 @ultron_router.get("/v1/ultron/presence")
 def ultron_presence(request: Request) -> dict[str, Any]:
     """The saved look and the desktop app's voice state, for the Ultron window."""

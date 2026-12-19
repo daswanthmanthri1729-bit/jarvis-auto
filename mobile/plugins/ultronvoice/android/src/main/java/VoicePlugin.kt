@@ -52,6 +52,13 @@ class LinkArgs {
 }
 
 @InvokeArg
+class ControlArgs {
+    var op: String = ""
+    var n: Int = 0
+    var text: String = ""
+}
+
+@InvokeArg
 class AlertArgs {
     var open: Boolean = false
 }
@@ -280,5 +287,38 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
             ?.contains(me) == true
         if (open && !on) activity.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         invoke.resolve(JSObject().put("on", on))
+    }
+
+    // ------------------------------------------------------------ phone control
+    /** Ultron's hands (PhoneControl.kt). The page asks your yes before risky taps. */
+    @Command
+    fun control(invoke: Invoke) {
+        val a = invoke.parseArgs(ControlArgs::class.java)
+        if (a.op == "open") {
+            val opened = PhoneControl.openApp(activity, a.text)
+            if (opened == null) invoke.reject("I couldn't find an app called ${a.text}.")
+            else invoke.resolve(JSObject().put("said", "Opened $opened."))
+            return
+        }
+        if (a.op == "settings") {
+            activity.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            invoke.resolve(JSObject().put("on", PhoneControl.instance != null))
+            return
+        }
+        val hands = PhoneControl.instance
+        if (a.op == "status" || hands == null) {
+            if (hands == null && a.op != "status") {
+                invoke.reject("Phone control is off. Turn on Ultron phone control in Settings, Accessibility.")
+            } else invoke.resolve(JSObject().put("on", hands != null))
+            return
+        }
+        when (a.op) {
+            "screen" -> invoke.resolve(hands.screen())
+            "tap" -> if (hands.tap(a.n)) invoke.resolve() else invoke.reject("There's no item ${a.n} to tap.")
+            "type" -> hands.type(a.n, a.text)?.let { invoke.reject(it) } ?: invoke.resolve()
+            "scroll" -> if (hands.scroll(a.text != "up")) invoke.resolve() else invoke.reject("Nothing to scroll here.")
+            "press" -> if (hands.press(a.text)) invoke.resolve() else invoke.reject("I can't press ${a.text}.")
+            else -> invoke.reject("Unknown phone control ${a.op}.")
+        }
     }
 }

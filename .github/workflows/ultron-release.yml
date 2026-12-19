@@ -87,13 +87,15 @@ jobs:
           workspaces: "mobile/src-tauri -> target"
       - name: Create the Android project
         working-directory: mobile
-        run: ../frontend/node_modules/.bin/tauri android init --ci
+        # Gradle later re-runs the CLI exactly as started here, from mobile/src-tauri,
+        # so it must be an absolute path.
+        run: node "$GITHUB_WORKSPACE/frontend/node_modules/@tauri-apps/cli/tauri.js" android init --ci
       - name: Build the APK
         working-directory: mobile
         # A debug-signed APK installs on any phone (allow "install unknown apps").
         # ponytail: debug key; a store-ready release needs your own signing key in secrets.
         run: |
-          ../frontend/node_modules/.bin/tauri android build --apk --debug \
+          node "$GITHUB_WORKSPACE/frontend/node_modules/@tauri-apps/cli/tauri.js" android build --apk --debug \
             --target aarch64 --target armv7 \
             --config "{\"version\":\"${{ inputs.version }}\"}"
       - name: Name the APK

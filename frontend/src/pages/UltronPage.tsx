@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { ChevronDown, Crosshair, Eye, History, KeyRound, MessagesSquare, Mic, MicOff, Send, Settings2, ShieldCheck, Square, X } from 'lucide-react';
 import { authHeaders, synthesizeSpeech, transcribeAudio } from '../lib/api';
 import { checkLink, confirmText, fetchHistory, hub, isSynced, listenOnce, loadLink, logTurn, messageAlerts, onPhone, parsePhoneCommand, phoneContacts, runPhoneAction, saveLink, speakNative, stopNative, type PhoneAction, type PhoneLink } from '../lib/phone';
+import { openControlSettings, PHONE_TASK, runOnPhone } from '../lib/phoneControl';
 import { drawSphere, fire, makeMesh } from '../lib/neuralSphere';
 import { isBargeIn, isPastEcho, tooShortToJudge } from '../lib/echo';
 import { monthStats } from '../lib/supportStats';
@@ -868,6 +869,15 @@ export function UltronPage() {
           const act = parsePhoneCommand(text, await phoneContacts());
           if (act && typeof act !== 'string') phoneActRef.current = act;
           if (act) line = typeof act === 'string' ? act : confirmText(act);
+          else if (PHONE_TASK.test(text)) {
+            // The phone's own hands; a risky tap waits for a spoken yes, asked right here.
+            const ask = async (q: string) => {
+              say({ role: 'ultron', text: q });
+              await speakNative(q, s.lang).catch(() => undefined);
+              return /^\W*(yes|yeah|yep|ok(ay)?|sure|do it|go ahead|haan?)\b/i.test(await listenOnce(s.lang).catch(() => ''));
+            };
+            line = await runOnPhone(text, ask).catch((e) => `I couldn't do that on the phone: ${e}`);
+          }
         }
         if (line) {
           abortRef.current = null;
@@ -2111,6 +2121,13 @@ export function UltronPage() {
                   <p className="jv-hint">
                     Turn on “Ultron message alerts” on the screen that opens. Ultron then says who a new WhatsApp, text or
                     missed call is from (never the message), here and on your PC when linked.
+                  </p>
+                  <button className="jv-reset" onClick={() => void openControlSettings()}>
+                    Phone control: let Ultron tap, type and open apps
+                  </button>
+                  <p className="jv-hint">
+                    Turn on “Ultron phone control” in Accessibility. Then say things like “open YouTube and search lo-fi”.
+                    Ultron asks your yes before anything that sends, pays, buys or deletes, and never types passwords.
                   </p>
                 </>
               ) : (
