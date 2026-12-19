@@ -1417,6 +1417,48 @@ export function UltronPage() {
       )}
       <style>{CSS}</style>
       <div className="jv-grid" aria-hidden />
+      {/* HUD pieces from the J.A.R.V.I.S picture, drawn in the accent colour: floor grid, circuits, gauges, pulse */}
+      <div className="jv-hud" aria-hidden>
+        <div className="jv-floor" />
+        <div className="jv-corner jv-corner-l">
+          <svg className="jv-circuit" viewBox="0 0 320 200">
+            <path pathLength={300} d="M0 170H90l30-30h90l30-30h80" />
+            <path pathLength={300} d="M0 190h150l20-20h90" />
+            <path pathLength={300} d="M20 120h50l25-25h65" />
+            <path className="jv-flow" pathLength={300} d="M0 170H90l30-30h90l30-30h80" />
+            <path className="jv-flow f2" pathLength={300} d="M0 190h150l20-20h90" />
+            <circle cx="210" cy="140" r="3.5" /><circle cx="260" cy="170" r="3.5" /><circle cx="160" cy="95" r="3.5" />
+            <g className="jv-gauges">
+              {[30, 50, 70].map((v, i) => (
+                <g key={v} transform={`translate(${40 + i * 48} 40)`}>
+                  <circle r="16" opacity=".25" />
+                  <circle r="16" pathLength={100} strokeDasharray={`${v} 100`} strokeWidth="3" transform="rotate(-90)" />
+                </g>
+              ))}
+            </g>
+            <polyline className="jv-pulse" pathLength={100} points="180,40 200,40 208,22 216,58 224,30 230,40 250,40 256,32 262,40 300,40" />
+          </svg>
+        </div>
+        <div className="jv-corner jv-corner-r">
+          <svg className="jv-circuit" viewBox="0 0 320 200">
+            <path pathLength={300} d="M0 170H90l30-30h90l30-30h80" />
+            <path pathLength={300} d="M0 190h150l20-20h90" />
+            <path pathLength={300} d="M20 120h50l25-25h65" />
+            <path className="jv-flow" pathLength={300} d="M0 170H90l30-30h90l30-30h80" />
+            <path className="jv-flow f2" pathLength={300} d="M0 190h150l20-20h90" />
+            <circle cx="210" cy="140" r="3.5" /><circle cx="260" cy="170" r="3.5" /><circle cx="160" cy="95" r="3.5" />
+            <g className="jv-gauges">
+              {[30, 50, 70].map((v, i) => (
+                <g key={v} transform={`translate(${40 + i * 48} 40)`}>
+                  <circle r="16" opacity=".25" />
+                  <circle r="16" pathLength={100} strokeDasharray={`${v} 100`} strokeWidth="3" transform="rotate(-90)" />
+                </g>
+              ))}
+            </g>
+            <polyline className="jv-pulse" pathLength={100} points="180,40 200,40 208,22 216,58 224,30 230,40 250,40 256,32 262,40 300,40" />
+          </svg>
+        </div>
+      </div>
       {/* Credit on every launch and in every screen recording */}
       <div className="jv-splash" aria-hidden>
         <div className="jv-brand">U·L·T·R·O·N</div>
@@ -1508,6 +1550,8 @@ export function UltronPage() {
               </span>
             )}
             <canvas key={settings.orb} ref={canvasRef} className="jv-canvas" />
+            <span className="jv-eq jv-eq-l" aria-hidden><i /><i /><i /><i /><i /><i /><i /></span>
+            <span className="jv-eq jv-eq-r" aria-hidden><i /><i /><i /><i /><i /><i /><i /></span>
           </button>
           <div className="jv-status" role="status">
             <span className="jv-dot" />
@@ -2156,7 +2200,7 @@ const CSS = `
 .jv-splash .jv-brand{font-size:34px}
 .jv-splash .jv-url{text-transform:none;letter-spacing:.1em}
 @keyframes jv-splash{0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){.jv-splash{display:none}.jv::before,.jv-grid::after,.jv-grid::before,.jv-pic,.jv-picspin{animation:none}.jv-grid::after{display:none}}
+@media (prefers-reduced-motion:reduce){.jv-splash{display:none}.jv::before,.jv-grid::after,.jv-grid::before,.jv-pic,.jv-picspin,.jv-floor,.jv-flow,.jv-pulse{animation:none}.jv-grid::after{display:none}}
 .jv-top{position:relative;display:flex;justify-content:space-between;align-items:center;padding:18px 24px}
 .jv-brand{font:600 20px/1 "Cascadia Mono",Consolas,ui-monospace,monospace;letter-spacing:.42em;color:var(--acc);text-shadow:0 0 14px color-mix(in srgb,var(--acc) 60%,transparent)}
 .jv-sub{margin-top:6px;font:12px/1 "Cascadia Mono",Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
@@ -2208,7 +2252,31 @@ const CSS = `
 .jv-canvas{position:absolute;inset:0;width:100%;height:100%}
 /* jarvis-auto: "Energy core" style. The picture is Ultron: it turns slowly, glows brighter
    while listening, spins up while thinking and swells with the voice (--lvl, set per frame). */
-.jv-orb-picture::before,.jv-orb-picture .jv-grid::before,.jv-orb-picture .jv-rings,.jv-orb-picture .jv-canvas{display:none}
+.jv-orb-picture::before,.jv-orb-picture .jv-grid::before,.jv-orb-picture .jv-canvas{display:none}
+.jv-orb-picture .jv-rings{inset:-13%;width:126%;height:126%}
+.jv-orb-picture.jv-idle .jv-rings{opacity:.3}.jv-orb-picture .jv-rings{opacity:.45}
+/* HUD pieces from the J.A.R.V.I.S picture */
+.jv-hud{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.jv-floor{position:absolute;left:-25%;right:-25%;bottom:-8%;height:46%;transform:perspective(420px) rotateX(62deg);transform-origin:50% 100%;
+  background-image:linear-gradient(color-mix(in srgb,var(--acc) 22%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--acc) 22%,transparent) 1px,transparent 1px);
+  background-size:60px 60px;mask-image:linear-gradient(transparent,#000 55%);opacity:.9;animation:jv-floor 4s linear infinite}
+@keyframes jv-floor{to{background-position:0 60px}}
+.jv-corner{position:absolute;bottom:12px;width:min(30vw,340px);opacity:.55}
+.jv-corner-l{left:12px}.jv-corner-r{right:12px;transform:scaleX(-1)}
+.jv-circuit{display:block;width:100%;fill:none;stroke:var(--acc);stroke-width:1.5;filter:drop-shadow(0 0 4px var(--acc))}
+.jv-circuit circle{fill:none}
+.jv-flow{stroke-width:3;stroke-dasharray:8 292;animation:jv-flow 3.5s linear infinite}.jv-flow.f2{animation-duration:5s}
+@keyframes jv-flow{from{stroke-dashoffset:300}to{stroke-dashoffset:0}}
+.jv-pulse{stroke-width:2;stroke-dasharray:100;animation:jv-pulse 2.4s ease-in-out infinite}
+@keyframes jv-pulse{from{stroke-dashoffset:100}60%,to{stroke-dashoffset:0;opacity:0}}
+.jv-eq{position:absolute;top:50%;display:flex;align-items:center;gap:4px;height:90px;transform:translateY(-50%);pointer-events:none}
+.jv-eq-l{right:calc(100% + 3%);flex-direction:row-reverse}.jv-eq-r{left:calc(100% + 3%)}
+.jv-eq i{width:4px;border-radius:2px;background:var(--acc);box-shadow:0 0 6px var(--acc);opacity:.75;
+  height:calc(4px + var(--lvl,0) * var(--h) * 86px);transition:height .08s}
+.jv-eq i:nth-child(1){--h:1}.jv-eq i:nth-child(2){--h:.7}.jv-eq i:nth-child(3){--h:.85}.jv-eq i:nth-child(4){--h:.5}
+.jv-eq i:nth-child(5){--h:.62}.jv-eq i:nth-child(6){--h:.35}.jv-eq i:nth-child(7){--h:.22}
+.jv-look-humanoid .jv-hud,.jv-vision-full .jv-hud{display:none}
+@media (max-width:900px){.jv-corner,.jv-eq{display:none}}
 .jv-picwrap{position:absolute;inset:-16%;display:block;transform:scale(calc(1 + var(--lvl,0) * .14))}
 .jv-picwrap::before{content:"";position:absolute;inset:10%;z-index:-1;border-radius:50%;
   background:radial-gradient(circle,color-mix(in srgb,var(--acc) 55%,transparent),transparent 65%);opacity:calc(.25 + var(--lvl,0) * .9)}

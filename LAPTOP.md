@@ -171,7 +171,7 @@ GPL tools are fine for personal use. Only pick them if you plan to share your ch
 ## 7. Wake word "Optimus" and the HUD look
 
 - Say **"Optimus"** (or "Hey Optimus, ...") as well as "Ultron". The HUD window jumps to the front, so you see it listen and then answer out loud.
-- Ultron's core is your energy-core picture (`frontend/public/ultron-core.jpg`). It turns slowly, spins faster while thinking, brightens while listening, and swells and glows with the voice while it speaks. To go back to the neural orb: Settings → Core. To pick another colour: Settings → Theme.
+- Ultron's core is your energy-core picture (`frontend/public/ultron-core.jpg`). It turns slowly, spins faster while thinking, brightens while listening, and swells and glows with the voice while it speaks. Around it are pieces from the J.A.R.V.I.S picture, in orange: turning HUD rings, voice bars at its sides that move while it speaks or hears you, a moving floor grid, and circuit lines with gauges in the bottom corners. To go back to the neural orb: Settings → Core. To pick another colour: Settings → Theme.
 
 ## 8. Blender
 
