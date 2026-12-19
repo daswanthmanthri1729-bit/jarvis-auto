@@ -9,8 +9,12 @@ uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser || 
 pushd frontend
 call npm install || (popd & goto :fail)
 popd
+rem Trading (StoMar) is its own Python project in trading\.
+pushd trading
+uv sync || (popd & goto :fail)
+popd
 echo.
-echo Setup done. Next steps are in LAPTOP.md (API key, Telegram, OpenClaw skills).
+echo Setup done. Next steps are in LAPTOP.md (API key, Telegram, OpenClaw skills, trading).
 echo Then double-click "Start Ultron.cmd".
 pause
 exit /b 0

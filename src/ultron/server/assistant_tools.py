@@ -20,6 +20,7 @@ from __future__ import annotations
 import base64
 import ctypes
 import io
+import json
 import logging
 import os
 import re
@@ -76,6 +77,7 @@ def _fn(
 
 
 _S = {"type": "string"}
+_LIVE_WORDS = r"\b(live|real|asli)\b"
 _I = {"type": "integer"}
 
 TOOLS = [
@@ -171,6 +173,24 @@ TOOLS = [
         "Sleep, restart or shut down the PC (asks the user first).",
         {"action": _S},
         ["action"],
+    ),
+    _fn(
+        "stock_signal",
+        "StoMar's AI BUY/SELL signal for one NSE stock (ticker like RELIANCE or TCS). Not advice.",
+        {"ticker": _S},
+        ["ticker"],
+    ),
+    _fn(
+        "trading_portfolio",
+        "The user's trading portfolio: paper by default; live=true for their real Zerodha account.",
+        {"live": {"type": "boolean"}},
+    ),
+    _fn(
+        "trade",
+        "Buy or sell NSE shares (asks the user first). Paper trading unless the user said "
+        "live/real; then a real Zerodha order.",
+        {"ticker": _S, "side": _S, "quantity": _I, "live": {"type": "boolean"}},
+        ["ticker", "side", "quantity"],
     ),
 ]
 NAMES = {t["function"]["name"] for t in TOOLS}
@@ -602,6 +622,31 @@ def _clipboard() -> str:
     return (r.stdout or "").strip()
 
 
+_TRADING = Path(__file__).resolve().parents[3] / "trading"  # StoMar, see LAPTOP.md
+
+
+def _stomar(*args: str) -> dict[str, Any]:
+    """Run StoMar's command-line bridge (its own uv project) and return its JSON."""
+    if not _TRADING.exists():
+        return {"error": "The trading folder is missing. See LAPTOP.md."}
+    try:
+        r = subprocess.run(
+            ["uv", "run", "python", "ultron_bridge.py", *args],
+            cwd=_TRADING,
+            capture_output=True,
+            text=True,
+            timeout=180,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"error": f"StoMar didn't answer: {type(exc).__name__}"}
+    lines = (r.stdout or "").strip().splitlines()
+    try:
+        return json.loads(lines[-1])
+    except (IndexError, ValueError):
+        return {"error": "StoMar failed: " + (r.stderr or "no output")[-300:]}
+
+
 # -- dispatcher ------------------------------------------------------------------------
 
 
@@ -846,6 +891,39 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
         ctypes.windll.user32.LockWorkStation()
         return "PC locked."
 
+    if name == "stock_signal":
+        return _stomar("signal", str(args.get("ticker", "")))
+
+    if name == "trading_portfolio":
+        live = bool(args.get("live")) and _asked(said, _LIVE_WORDS)
+        return _stomar("portfolio", *(["--live"] if live else []))
+
+    if name == "trade":
+        side = str(args.get("side", "")).upper().strip()
+        ticker = re.sub(r"[^A-Za-z0-9&.-]", "", str(args.get("ticker", ""))).upper()
+        try:
+            qty = int(args.get("quantity"))
+        except (TypeError, ValueError):
+            qty = 0
+        if not _asked(said, r"\b(buy|sell|kharid\w*|bech\w*|trade|order)\b"):
+            return "Only place trades the user asked for in their own words."
+        if side not in ("BUY", "SELL") or not ticker or qty <= 0:
+            return "I need buy or sell, the NSE stock and how many shares."
+        # A real-money order only when the user's own words say so, never on the model's guess.
+        live = bool(args.get("live")) and _asked(said, _LIVE_WORDS)
+        what = f"{side.lower()} {qty} share{'s' if qty > 1 else ''} of {ticker}"
+        say = (
+            f"REAL MONEY: I'm about to {what} at market price in your Zerodha account. "
+            f"Say yes to place it, or cancel."
+            if live
+            else f"Paper trade: I'm about to {what}. Say yes to place it, or cancel."
+        )
+        return {
+            "confirm": say,
+            "action": "trade",
+            "args": {"ticker": ticker, "side": side, "quantity": qty, "live": live},
+        }
+
     if name == "power":
         action = str(args.get("action", "")).lower().strip()
         action = {
@@ -888,6 +966,18 @@ def execute(action: str, args: dict[str, Any]) -> str:
             if args["action"] != "sleep"
             else "Going to sleep."
         )
+    if action == "trade":
+        out = _stomar(
+            "order", args["ticker"], args["side"], str(args["quantity"]),
+            *(["--live"] if args["live"] else []),
+        )
+        if "error" in out:
+            if args["live"] and "didn't answer" in out["error"]:  # it may have reached Zerodha
+                return f"I couldn't confirm the order ({out['error']}). Check Kite before trying again."
+            return f"The order was not placed: {out['error']}"
+        mode = "Real" if args["live"] else "Paper"
+        status = out.get("status", "sent")
+        return f"{mode} order {status}: {args['side'].lower()} {args['quantity']} {args['ticker']}."
     return f"Unknown action {action}"
 
 
@@ -905,6 +995,11 @@ if __name__ == "__main__":  # self-check of the gates (no side effects)
     assert run("read_screen", {}, "send it").startswith("Only")
     assert _parse_when("2030-01-02 18:30", None) == datetime(2030, 1, 2, 18, 30)
     assert run("power", {"action": "shutdown"}, "shut down")["action"] == "power"
+    assert run("trade", {"ticker": "TCS", "side": "BUY", "quantity": 2}, "what's up").startswith("Only")
+    t = run("trade", {"ticker": "TCS", "side": "buy", "quantity": 2, "live": True}, "buy 2 TCS")
+    assert t["args"]["live"] is False and t["confirm"].startswith("Paper")  # no "live" said
+    t = run("trade", {"ticker": "TCS", "side": "BUY", "quantity": 2, "live": True}, "buy 2 TCS live")
+    assert t["args"]["live"] is True and t["confirm"].startswith("REAL MONEY")
     assert (
         _SECRET_FILE.search("cloud-keys.env")
         and _SECRET_FILE.search("id_rsa")

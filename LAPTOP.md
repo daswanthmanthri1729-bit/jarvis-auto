@@ -31,3 +31,62 @@ OpenClaw is a personal agent you message from your phone, which then does the wo
   ```
 
   Read a skill before you install it. Leave `--with-scripts` off unless you trust it, because that flag runs the skill's own code on your laptop.
+
+## 3. Stock trading (NSE, Zerodha)
+
+The `trading/` folder is [StoMar](https://github.com/uttampaliwal/stomar) (Apache-2.0, commit `f48b7b6`).
+Of the trading repos you suggested, it's the only one with a licence that also has real broker code.
+`Setup Ultron.cmd` installs it.
+
+> **Not financial advice. You can lose real money.** StoMar's own report (`trading/docs/REAL_MONEY_READINESS.md`)
+> says it is **not ready for real money yet**. Retrain the models, check the broker connection, and paper-trade
+> for weeks first. You are responsible for every order.
+
+### Ask Ultron
+
+| You say | What happens |
+|---|---|
+| *"Ultron, what's the signal for Reliance?"* | StoMar's AI says BUY or SELL, with a confidence score. |
+| *"Ultron, show my portfolio."* | Shows your **paper** portfolio. Add *"live"* to see your real Zerodha account. |
+| *"Ultron, buy 2 TCS."* | Places a **paper** trade after you say yes. |
+| *"Ultron, buy 2 TCS live."* | Places a **real** Zerodha market order. Ultron says "REAL MONEY" and waits for your yes. |
+
+The safety rules:
+
+- Ultron only trades when your own words ask for a trade, and every trade waits for your "yes".
+- A real order needs you to say "live" or "real". Without that word it is always paper.
+- Limits: 10 orders a day, and 1,000 shares per voice order. StoMar's risk checks (position size, daily loss, old prices) also run on every order.
+- With the owner lock on (Settings), only your own Ultron window can trade. Telegram and other copies of Ultron can't.
+
+### First time: train the models (once, it takes a while)
+
+```bat
+cd trading
+uv run src/automation/run_pipeline.py --train-all
+uv run src/automation/run_daily.py --backfill
+```
+
+### Turn on live trading (only when you're ready)
+
+1. Get a Zerodha **Kite Connect** developer app (it's a paid Zerodha plan). It gives you the API key.
+2. Create `trading\.env` with all five lines below. It's git-ignored, so it never gets committed. Live trading stays off unless every line is set:
+
+   ```ini
+   STOMAR_KITE_API_KEY=your_api_key
+   STOMAR_KITE_ACCESS_TOKEN=todays_access_token
+   STOMAR_LIVE_TRADING=true
+   STOMAR_LIVE_ACCOUNT_APPROVED=true
+   STOMAR_LIVE_CONFIRMATION=I_CONFIRM_REAL_MONEY_TRADING
+   ```
+
+3. The Kite access token expires every day, so log in to Kite each morning and put the new token in `.env`.
+4. Test the connection first. This only reads your account and never places an order:
+
+   ```bat
+   cd trading
+   uv run python scripts/validate_kite_sandbox.py
+   ```
+
+To turn live trading off again, delete the `STOMAR_LIVE_TRADING=true` line from `.env`.
+
+StoMar's own dashboard (`trading\start_dev.bat`) uses the same ports as Ultron (8000 and 5173), so close Ultron before you open it.
