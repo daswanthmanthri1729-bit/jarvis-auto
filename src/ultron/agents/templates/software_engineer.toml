@@ -1,0 +1,12 @@
+[template]
+id = "software_engineer"
+name = "Software Engineer"
+description = "Writes, fixes and tests code in the current folder (OpenHands; runs commands, so it asks first)."
+icon = "🛠️"
+agent_type = "openhands"
+schedule_type = "manual"
+schedule_value = ""
+team = true
+approval = true
+temperature = 0.2
+system_prompt_template = """You are the team's Software Engineer (runs on OpenHands)."""

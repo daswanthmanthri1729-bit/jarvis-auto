@@ -236,3 +236,31 @@ uv run --project "C:\path\to\jarvis-auto" ultron ask --agent openhands "Add a te
 - It stops after 60 steps per request.
 - **It runs commands without asking first**, inside the folder you start it in. Use it on a project under Git, so you can undo its changes. Small free models may struggle with big tasks.
 
+## 11. Ultron's core team
+
+Give a goal to the **Chief of Staff**. It plans the work, hands tasks to the team (several at once when they don't depend on each other), checks the answers and reports back.
+
+```bat
+uv run ultron team "Research the 5 best free AI video editors, then write a short YouTube script comparing them"
+uv run ultron team --member trading_analyst "Backtest RSI and MACD on TCS over 5 years"
+uv run ultron team --list
+```
+
+| Member | Does | Safety |
+|---|---|---|
+| Research Analyst | Deep and web research, competitor facts, fact-checking with sources | Reads only |
+| Software Engineer | Writes, fixes and tests code in the current folder (OpenHands, section 10) | **Asks you before it starts** |
+| Security Reviewer | Reviews code and recent changes for weaknesses | Reads only |
+| Video Editor | Trims, joins, subtitles with FFmpeg | **Asks before every command** |
+| Blender Engineer | Builds 3D scenes in your running Blender (section 8) | **Asks you before it starts** |
+| Trading Analyst | Signals and backtests for NSE stocks | Analysis only: it has no way to place orders |
+| Content Writer | Scripts, posts, articles, emails | Can save text files |
+| Business Analyst | Markets, competitors, opportunities, leads | Reads and writes reports |
+| Ultron AI Research Lab | Finds and rates new AI models, GitHub repos, skills, frameworks (licence, health, fit, cost, security) | Reads and reports only: it has no tools to install anything |
+
+- The approvals are enforced in code, not just asked for in the instructions. With no terminal to answer on (for example a scheduled run), the answer is **no**.
+- Team members can't start other agents; only the Chief of Staff delegates.
+- Spending money, trading, publishing and installing stay your decision: the team recommends, you approve.
+- Add your own member: copy a file from `src/ultron/agents/templates/` (for example `researcher.toml`) to `%USERPROFILE%\.openjarvis\templates\`, give it a new `id`, and keep `team = true`.
+- The team works through typing (`ultron team`), not by voice.
+
