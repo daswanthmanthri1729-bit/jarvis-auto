@@ -184,7 +184,7 @@ GPL tools are fine for personal use. Only pick them if you plan to share your ch
 Three icons at the top of the Ultron window:
 
 - **Key icon: API keys.** Choose which brain answers you (OpenRouter, NVIDIA, Gemini, OpenAI, Claude, DeepSeek, GLM) and paste its key. It works from your next question, no restart. Also Tavily (web search), Telegram, Composio, n8n and Gmail; those need Ultron restarted from the tray. Keys are saved only on this PC (`.openjarvis\cloud-keys.env`), and the app only ever shows their last 4 characters. Zerodha's real-money keys stay in the trading folder's `.env` on purpose (section 3).
-- **Shield icon: Permissions.** One switch per ability: apps and websites, typing and clicking, web, files, lock and power, email, reminders, media, video, team agents, trading. Off: Ultron says it isn't allowed. **Ask first** off: it does risky steps (closing apps, shutting down, moving files, clicking buttons that may send or delete) without waiting for your yes. **Allow everything, don't ask** turns all of it on at once. Real-money trades and sending email always ask, whatever you set.
+- **Shield icon: Permissions.** One switch per ability: apps and websites, typing and clicking, web, files, lock and power, email, calls and messages, reminders, media, video, team agents, trading. Off: Ultron says it isn't allowed. **Ask first** off: it does risky steps (closing apps, shutting down, moving files, clicking buttons that may send or delete) without waiting for your yes. **Allow everything, don't ask** turns all of it on at once. Real-money trades, calls, texts, WhatsApp and sending email always ask, whatever you set.
 - **Chat icon: Chats.** Every chat, typed in the app or spoken to the tray app, newest first, grouped by day, with search. **Delete all chats** clears them.
 
 Keys, permissions and deleting chats work only on this PC, not from the phone. With the owner lock on, only your own window can change them.
@@ -306,3 +306,23 @@ The team works in the background. When it's done, Ultron says a short summary, s
 - With no terminal to answer on, the answer is no. `ultron ask` used to answer yes to every such question by itself; it now really asks you (this also covers `shell_exec`).
 - These work when you type (`ultron ask`, `ultron chat`), and for team members whose template lists them. They don't work by voice yet.
 
+## 13. Calls, texts and WhatsApp
+
+Ultron calls and messages from your laptop through apps you already have. Each one is read back to you first ("I'll WhatsApp Mom: I'll be late. Say yes to send") and only happens after your yes, whatever Permissions say.
+
+**Set up once:**
+
+1. **WhatsApp:** install **WhatsApp** from the Microsoft Store and link it to your phone (scan the QR code).
+2. **Calls and SMS:** open **Phone Link** (built into Windows 11), choose Android, and pair your phone (scan the QR code, allow calls and messages on the phone). For calls, also turn on Bluetooth on both and follow Phone Link's "Calls" setup.
+3. **Contacts:** tell Ultron numbers by voice: *"Ultron, save Mom's number as 98765 43210"*. Ten-digit numbers get +91; set `ULTRON_COUNTRY_CODE` in `cloud-keys.env` for another country. They're kept in `%USERPROFILE%\.openjarvis\contacts.json`.
+
+**Say:**
+
+- *"Call Mom"* or *"Call 98765 43210"*: Phone Link dials it on your phone; you talk through the laptop.
+- *"Text Ravi I'm on my way"*: an SMS through Phone Link.
+- *"WhatsApp Mom I'll be late"*: WhatsApp Desktop opens her chat with the message typed and Ultron presses Send.
+- *"Who are my contacts?"*
+
+Ultron only presses Send when WhatsApp or Phone Link is the window in front. If something else is, it leaves the message typed in and tells you to press Send.
+
+**New messages:** once the Ultron Android app is installed with notification access, it tells the laptop when a WhatsApp, SMS or missed call comes in, and Ultron says *"Sir, a WhatsApp message from Mom."* It says who it's from, never the message itself. Windows doesn't let Ultron read other apps' notifications, so this needs the phone app.

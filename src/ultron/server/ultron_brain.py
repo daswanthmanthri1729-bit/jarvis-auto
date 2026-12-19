@@ -479,6 +479,7 @@ def _modules() -> tuple[Any, ...]:
         assistant_tools,
         browser_control,
         pc_control,
+        phone_tools,
         self_dev,
         sentinel_mode,
         team_voice,
@@ -491,6 +492,7 @@ def _modules() -> tuple[Any, ...]:
         assistant_tools,
         video_tools,
         team_voice,
+        phone_tools,
         sentinel_mode,
         self_dev,
     ]
@@ -2353,6 +2355,18 @@ def ultron_perms_set(request: Request, body: dict[str, Any]) -> dict[str, Any]:
 
     control.set_perms(body)
     return control.perms_state()
+
+
+@ultron_router.post("/v1/ultron/notify")
+def ultron_notify(request: Request, body: dict[str, Any]) -> dict[str, bool]:
+    """The phone app reports a new WhatsApp, SMS or missed call; Ultron says who it's from."""
+    _check(request, json_body=True)
+    from ultron.server import assistant_tools, phone_tools
+
+    say = phone_tools.announce(str(body.get("kind", "")), str(body.get("from", "")))
+    if say:
+        assistant_tools.push_event("message", say)
+    return {"spoken": bool(say)}
 
 
 @ultron_router.get("/v1/ultron/presence")

@@ -143,6 +143,10 @@ GROUPS = {  # id: (label, voice tools in it)
     ),
     "power": ("Lock, sleep, restart and shut down", {"lock_pc", "power"}),
     "email": ("Read and write email", {"check_email", "draft_email"}),
+    "phone": (
+        "Calls, texts and WhatsApp",
+        {"phone_call", "send_text", "send_whatsapp", "save_contact", "list_contacts"},
+    ),
     "calendar": (
         "Reminders and calendar",
         {"set_reminder", "cancel_reminder", "list_reminders", "add_calendar_event",
@@ -161,9 +165,10 @@ GROUPS = {  # id: (label, voice tools in it)
     ),
 }
 ALWAYS_ASK = (
-    "Real-money trades and sending email always ask for your yes, "
+    "Real-money trades, calls, texts, WhatsApp and email always ask for your yes, "
     "so a misheard word can't spend money or message someone."
 )
+_ALWAYS = {"phone_call", "send_text", "send_whatsapp"}  # actions that never skip the yes
 
 
 def perms_file() -> Path:
@@ -216,7 +221,7 @@ def blocked(tool: str) -> str:
 def skip_ask(tool: str, action: str, args: dict[str, Any]) -> bool:
     """True when the user turned asking off for this tool's group. Real-money trades
     never skip (email drafts don't come through here, so they always ask too)."""
-    if action == "trade" and args.get("live"):
+    if (action == "trade" and args.get("live")) or action in _ALWAYS:
         return False
     g = _group(tool)
     return bool(g) and not load_perms()[g]["ask"]
