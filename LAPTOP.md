@@ -119,3 +119,29 @@ Good to know:
 - Some skills expect paid data APIs (for example FMP or Octagon keys). Their own README says which.
 - Many are written for the US market. For NSE orders, use StoMar (section 3).
 - To update them later: `uv run ultron skill sync`.
+
+## 5. Video editing by voice
+
+Ultron can edit videos on your laptop, offline and free. It uses [FFmpeg](https://ffmpeg.org) (installed by `Setup Ultron.cmd`),
+[faster-whisper](https://github.com/SYSTRAN/faster-whisper) (Ultron's own speech recognition) and [PySceneDetect](https://github.com/Breakthrough/PySceneDetect).
+The silence cut borrows [video-use](https://github.com/browser-use/video-use)'s trick: a 30 ms fade at every cut, so you never hear a pop.
+
+First find the video, then say what to do with it by its number:
+
+| You say | What you get (next to the original, which is never changed) |
+|---|---|
+| *"Ultron, find my latest video in Downloads."* | A numbered list of videos. |
+| *"Add subtitles to number 1."* | `clip_subtitles.srt` |
+| *"Burn subtitles into number 1."* | `clip_subtitled.mp4` with the words on screen, plus the `.srt` |
+| *"Cut the silences out of number 1."* | `clip_tight.mp4` without the pauses |
+| *"Split number 1 into scenes."* | A `clip_scenes` folder with one file per scene |
+| *"Trim number 1 from 0:10 to 0:45."* | `clip_trimmed.mp4` |
+| *"Join numbers 1, 2 and 3."* | `clip_merged.mp4` |
+
+Each job runs in the background. Ultron tells you out loud (and on Telegram) when it's done. It does one video at a time.
+
+Good to know:
+
+- The first subtitle job downloads the speech model (about 500 MB) once.
+- Joining needs clips with the same size and frame rate. Clips from the same phone are fine.
+- [OpenCut](https://github.com/OpenCut-app/OpenCut) (a full timeline editor) and [HyperFrames](https://github.com/heygen-com/hyperframes) (animated graphics) are separate apps. They aren't built into Ultron. Install them from their own pages if you want them.

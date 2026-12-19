@@ -3,6 +3,7 @@ rem One-time setup for a Windows 10/11 laptop: installs uv and Node.js if missin
 cd /d "%~dp0"
 where uv >nul 2>&1 || winget install -e --id astral-sh.uv --accept-source-agreements --accept-package-agreements || goto :fail
 where node >nul 2>&1 || winget install -e --id OpenJS.NodeJS.LTS --accept-source-agreements --accept-package-agreements || goto :fail
+where ffmpeg >nul 2>&1 || winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements || goto :fail
 rem winget updates PATH only for new windows, so add the default install folders for this run.
 set "PATH=%PATH%;%USERPROFILE%\.local\bin;%LOCALAPPDATA%\Microsoft\WinGet\Links;%ProgramFiles%\nodejs"
 uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser || goto :fail

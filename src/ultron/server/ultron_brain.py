@@ -478,12 +478,14 @@ def _modules() -> tuple[Any, ...]:
         pc_control,
         self_dev,
         sentinel_mode,
+        video_tools,
     )
 
     modules: list[Any] = [
         pc_control,
         browser_control,
         assistant_tools,
+        video_tools,
         sentinel_mode,
         self_dev,
     ]
