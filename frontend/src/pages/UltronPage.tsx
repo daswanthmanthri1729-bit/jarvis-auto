@@ -2090,9 +2090,25 @@ function Meter({ label, pct, value, spark, mini, warn = 'high' }: { label: strin
 const CSS = `
 .jv{--bg:#02060c;--panel:rgba(4,10,18,.42);--line:color-mix(in srgb,var(--acc) 28%,transparent);--text:#e8f4ff;--muted:#95a9c4;
   position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;color:var(--text);
-  background:radial-gradient(ellipse at 50% 45%,rgba(2,6,12,.35) 0%,rgba(2,6,12,.72) 55%,rgba(0,0,0,.9) 100%),
-    url(/jarvis-hud.jpg) center/cover no-repeat,var(--bg);
+  background:var(--bg);
   font:15px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+/* jarvis-auto: the HUD picture, alive. Only transform/opacity animate, so it stays cheap on a laptop GPU. */
+.jv::before{content:"";position:absolute;inset:-6%;z-index:-2;pointer-events:none;
+  background:url(/jarvis-hud.jpg) center/cover no-repeat;
+  animation:jv-drift 20s ease-in-out infinite alternate,jv-glow 3.5s ease-in-out infinite}
+.jv::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 45%,rgba(2,6,12,.3) 0%,rgba(2,6,12,.7) 55%,rgba(0,0,0,.9) 100%)}
+@keyframes jv-drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-3%,2%)}}
+@keyframes jv-glow{0%,100%{opacity:.55}50%{opacity:1}}
+.jv-grid::after{content:"";position:absolute;left:0;right:0;top:0;height:22vh;
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--acc) 28%,transparent) 50%,transparent);
+  transform:translateY(-25vh);animation:jv-scan 4.5s linear infinite}
+.jv-grid::before{content:"";position:absolute;left:50%;top:45%;width:min(78vmin,720px);aspect-ratio:1;border-radius:50%;
+  background:repeating-conic-gradient(color-mix(in srgb,var(--acc) 45%,transparent) 0 5deg,transparent 5deg 14deg);
+  mask:radial-gradient(circle,transparent 63%,#000 64%,#000 67%,transparent 68%,transparent 74%,#000 75%,#000 76%,transparent 77%);
+  transform:translate(-50%,-50%);animation:jv-spin 24s linear infinite}
+@keyframes jv-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes jv-scan{to{transform:translateY(105vh)}}
 .jv *{box-sizing:border-box}
 .jv-grid{position:absolute;inset:0;pointer-events:none;
   background-image:linear-gradient(color-mix(in srgb,var(--acc) 6%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--acc) 6%,transparent) 1px,transparent 1px);
@@ -2123,7 +2139,7 @@ const CSS = `
 .jv-splash .jv-brand{font-size:34px}
 .jv-splash .jv-url{text-transform:none;letter-spacing:.1em}
 @keyframes jv-splash{0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){.jv-splash{display:none}}
+@media (prefers-reduced-motion:reduce){.jv-splash{display:none}.jv::before,.jv-grid::after,.jv-grid::before{animation:none}.jv-grid::after{display:none}}
 .jv-top{position:relative;display:flex;justify-content:space-between;align-items:center;padding:18px 24px}
 .jv-brand{font:600 20px/1 "Cascadia Mono",Consolas,ui-monospace,monospace;letter-spacing:.42em;color:var(--acc);text-shadow:0 0 14px color-mix(in srgb,var(--acc) 60%,transparent)}
 .jv-sub{margin-top:6px;font:12px/1 "Cascadia Mono",Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
