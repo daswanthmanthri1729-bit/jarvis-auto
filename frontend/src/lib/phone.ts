@@ -42,7 +42,10 @@ export function loadLink(): PhoneLink {
 }
 
 export function saveLink(l: PhoneLink): void {
-  localStorage.setItem(LINK, JSON.stringify({ ...l, address: l.address.trim().replace(/\/+$/, '') }));
+  const address = l.address.trim().replace(/\/+$/, '');
+  localStorage.setItem(LINK, JSON.stringify({ ...l, address }));
+  // The message-alert service reports new messages to the PC with these.
+  if (onPhone()) void invoke('plugin:ultronvoice|set_link', { address, key: l.key }).catch(() => undefined);
 }
 
 let synced = false;
@@ -141,4 +144,83 @@ export async function speakNative(text: string, lang: string): Promise<void> {
 
 export function stopNative(): void {
   void invoke('plugin:ultronvoice|stop').catch(() => undefined);
+}
+
+// --------------------------------------------- calls, texts and WhatsApp on the phone
+export type Contact = { name: string; number: string };
+export type PhoneAction = { kind: 'call' | 'sms' | 'whatsapp'; name: string; number: string; message: string };
+
+const VERBS: Array<[RegExp, PhoneAction['kind']]> = [
+  [/^(?:please\s+)?(?:call|ring|dial|phone)\s+(.+)$/i, 'call'],
+  [/^(?:please\s+)?(?:send\s+(?:a\s+)?)?(?:whats\s?app|wa)(?:\s+message)?(?:\s+to)?\s+(.+)$/i, 'whatsapp'],
+  [/^(?:please\s+)?(?:send\s+(?:a\s+)?)?(?:text|sms|message)(?:\s+message)?(?:\s+to)?\s+(.+)$/i, 'sms'],
+];
+const DIGITS = /^(\+?[\d\s().-]{7,})(?:\s+(.*))?$/;
+
+/** "WhatsApp mom saying I'll be late" -> who and what, using the phone's contacts. */
+export function parsePhoneCommand(text: string, contacts: Contact[]): PhoneAction | string | null {
+  const said = text.replace(/^\W*(?:hey\s+|ok\s+)?(?:ultron|optimus)\W*/i, '').trim().replace(/[.!?]+$/, '');
+  for (const [re, kind] of VERBS) {
+    const m = said.match(re);
+    if (!m) continue;
+    const rest = m[1].trim();
+    let name = '';
+    let number = '';
+    let message = '';
+    const d = rest.match(DIGITS);
+    if (d) {
+      number = d[1].replace(/[^\d+]/g, '');
+      name = number;
+      message = d[2] ?? '';
+    } else {
+      // The longest contact name the sentence starts with ("Ravi Kumar" before "Ravi").
+      const lower = rest.toLowerCase();
+      const hits = contacts
+        .filter((c) => lower === c.name.toLowerCase() || lower.startsWith(c.name.toLowerCase() + ' '))
+        .sort((a, b) => b.name.length - a.name.length);
+      const first = contacts.filter((c) => c.name.toLowerCase().split(/\s+/)[0] === lower.split(/\s+/)[0]);
+      const hit = hits[0] ?? (first.length === 1 ? first[0] : undefined);
+      const word = rest.split(/\s+/)[0];
+      if (!hit && first.length > 1) return `You have more than one ${word}: say the full name.`;
+      if (!hit) return `I couldn't find ${word} in your contacts.`;
+      name = hit.name;
+      number = hit.number;
+      message = hits[0] ? rest.slice(hit.name.length) : rest.split(/\s+/).slice(1).join(' ');
+    }
+    message = message.replace(/^\s*(?:saying|that|to say|and say|:)\s*/i, '').trim();
+    if (kind !== 'call' && !message) return 'What should the message say?';
+    return { kind, name, number, message };
+  }
+  return null;
+}
+
+export function confirmText(a: PhoneAction): string {
+  if (a.kind === 'call') return `Call ${a.name}? Say yes to call, or cancel.`;
+  const how = a.kind === 'sms' ? 'text' : 'WhatsApp';
+  return `I'll ${how} ${a.name}: “${a.message}”. Say yes to send, or cancel.`;
+}
+
+let contactCache: Contact[] | null = null;
+export async function phoneContacts(): Promise<Contact[]> {
+  if (contactCache) return contactCache;
+  const r = await invoke<{ contacts?: Contact[] }>('plugin:ultronvoice|contacts').catch(() => ({ contacts: [] as Contact[] }));
+  contactCache = r.contacts ?? [];
+  return contactCache;
+}
+
+/** Do it (after the user's yes). Returns what to say. */
+export async function runPhoneAction(a: PhoneAction): Promise<string> {
+  const args = a.kind === 'call' ? { number: a.number } : { number: a.number, message: a.message };
+  try {
+    const r = await invoke<{ said?: string }>(`plugin:ultronvoice|${a.kind}`, args);
+    return r?.said ?? 'Done.';
+  } catch (e) {
+    return `That didn't work: ${String(e)}`;
+  }
+}
+
+/** Is message-alert access on? open=true opens Android's setting for it. */
+export async function messageAlerts(open: boolean): Promise<boolean> {
+  const r = await invoke<{ on?: boolean }>('plugin:ultronvoice|alerts', { open }).catch(() => ({ on: false }));
+  return !!r.on;
 }

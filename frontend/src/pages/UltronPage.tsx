@@ -3,7 +3,7 @@ import type React from 'react';
 import { useNavigate } from 'react-router';
 import { ChevronDown, Crosshair, Eye, History, KeyRound, MessagesSquare, Mic, MicOff, Send, Settings2, ShieldCheck, Square, X } from 'lucide-react';
 import { authHeaders, synthesizeSpeech, transcribeAudio } from '../lib/api';
-import { checkLink, fetchHistory, hub, isSynced, listenOnce, loadLink, logTurn, onPhone, saveLink, speakNative, stopNative, type PhoneLink } from '../lib/phone';
+import { checkLink, confirmText, fetchHistory, hub, isSynced, listenOnce, loadLink, logTurn, messageAlerts, onPhone, parsePhoneCommand, phoneContacts, runPhoneAction, saveLink, speakNative, stopNative, type PhoneAction, type PhoneLink } from '../lib/phone';
 import { drawSphere, fire, makeMesh } from '../lib/neuralSphere';
 import { isBargeIn, isPastEcho, tooShortToJudge } from '../lib/echo';
 import { monthStats } from '../lib/supportStats';
@@ -813,6 +813,9 @@ export function UltronPage() {
   }, []);
 
   // ------------------------------------------------------------- conversation
+  // On the phone, calls, texts and WhatsApp happen on the phone itself, after a yes.
+  const phoneActRef = useRef<PhoneAction | null>(null);
+  const announceRef = useRef<(text: string) => Promise<void>>(async () => {});
   const respond = useCallback(
     async (text: string) => {
       const runId = ++runIdRef.current;
@@ -824,6 +827,24 @@ export function UltronPage() {
       go('thinking');
       say({ role: 'user', text });
       if (LEARN_VOICE.test(text)) setTour(VOICE);
+
+      if (onPhone()) {
+        const held = phoneActRef.current;
+        phoneActRef.current = null;
+        let line = '';
+        if (held && /^\W*(yes|yeah|yep|ok(ay)?|sure|send( it)?|call( them)?|do it|go ahead|haan?)\b/i.test(text))
+          line = await runPhoneAction(held);
+        else if (held && /^\W*(no|nope|cancel|stop|don'?t|nahi)\b/i.test(text)) line = 'Okay, cancelled.';
+        else {
+          const act = parsePhoneCommand(text, await phoneContacts());
+          if (act && typeof act !== 'string') phoneActRef.current = act;
+          if (act) line = typeof act === 'string' ? act : confirmText(act);
+        }
+        if (line) {
+          abortRef.current = null;
+          return announceRef.current(line);
+        }
+      }
 
       if (NEW_CHAT.test(text)) {
         historyRef.current = [];
@@ -1022,6 +1043,7 @@ export function UltronPage() {
     },
     [go, playBrowser, playKokoro, resume, say],
   );
+  announceRef.current = announce;
 
   // Reminders and the morning brief. While this page is listening it speaks
   // them and the background desktop app keeps its mic off (no double answers).
@@ -2039,6 +2061,13 @@ export function UltronPage() {
                     Save and connect ({link === 'synced' ? 'linked' : 'not linked'})
                   </button>
                   <p className="jv-hint">Keys stay on this phone. The cloud key is used only when the PC is out of reach.</p>
+                  <button className="jv-reset" onClick={() => void messageAlerts(true)}>
+                    Message alerts: say who messaged me
+                  </button>
+                  <p className="jv-hint">
+                    Turn on “Ultron message alerts” on the screen that opens. Ultron then says who a new WhatsApp, text or
+                    missed call is from (never the message), here and on your PC when linked.
+                  </p>
                 </>
               ) : (
                 <>

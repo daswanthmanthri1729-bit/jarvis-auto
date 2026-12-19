@@ -1,0 +1,6 @@
+[default]
+description = "Everything the Ultron phone app uses"
+permissions = [
+  "allow-listen", "allow-speak", "allow-stop", "allow-call", "allow-sms",
+  "allow-whatsapp", "allow-contacts", "allow-set-link", "allow-alerts",
+]

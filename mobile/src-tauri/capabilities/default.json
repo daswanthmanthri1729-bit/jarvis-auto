@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "default",
+  "description": "The Ultron page may use the phone bridge",
+  "windows": ["main"],
+  "permissions": ["core:default", "ultronvoice:default"]
+}

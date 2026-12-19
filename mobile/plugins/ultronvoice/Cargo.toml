@@ -1,0 +1,14 @@
+[package]
+name = "tauri-plugin-ultronvoice"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Ultron's Android bridge: speech in and out, calls, SMS, WhatsApp, contacts, message alerts"
+links = "tauri-plugin-ultronvoice"
+
+[dependencies]
+tauri = { version = "2" }
+serde_json = "1"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

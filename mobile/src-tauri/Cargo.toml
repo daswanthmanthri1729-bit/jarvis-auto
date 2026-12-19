@@ -1,0 +1,17 @@
+[package]
+name = "ultron-mobile"
+version = "1.1.0"
+edition = "2021"
+license = "MIT"
+description = "Ultron for Android"
+
+[lib]
+name = "ultron_mobile_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-ultronvoice = { path = "../plugins/ultronvoice" }
