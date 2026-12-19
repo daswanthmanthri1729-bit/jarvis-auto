@@ -3,6 +3,14 @@
 The phone app: the same Ultron screen as on the PC, plus the phone's own voice, calls,
 texts, WhatsApp, new-message alerts and phone control (`plugins/ultronvoice`, Kotlin).
 
+**Always listen.** Settings > Phone > *Always listen*: Ultron hears its name while the app is
+closed, like Siri, and opens to answer. Android shows an "Ultron is listening" notification while it
+is on, and it uses more battery. If Ultron doesn't open by itself, tap the "Ultron heard you"
+notification; turning on Message alerts or Phone control lets Android open it directly.
+
+**Without your PC.** Keys (the phone's own cloud key), Permissions (the phone's), Chats (kept on the
+phone until you link the PC) and the Name all work on the phone alone.
+
 **Phone control.** In the app: Settings > Phone > *Phone control*, then turn on “Ultron phone control”
 in Accessibility. Now say *“open YouTube and search lo-fi music”* or *“turn on dark mode”*.
 Ultron reads the screen, then opens apps, taps, types, scrolls and presses Back / Home, one step

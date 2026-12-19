@@ -224,3 +224,32 @@ export async function messageAlerts(open: boolean): Promise<boolean> {
   const r = await invoke<{ on?: boolean }>('plugin:ultronvoice|alerts', { open }).catch(() => ({ on: false }));
   return !!r.on;
 }
+
+// ------------------------------------------------------------- always listen
+// WakeService (Kotlin) hears the wake word while the app is closed and opens it.
+
+/** start / stop / status of the background wake word; resolves whether it is on. */
+export async function alwaysListen(op: 'start' | 'stop' | 'status', name = '', lang = ''): Promise<boolean> {
+  const r = await invoke<{ on?: boolean }>('plugin:ultronvoice|wake', { op, name, lang });
+  return !!r.on;
+}
+
+/** What was said after the wake word while the app was closed: '' none, ' ' just the wake word. */
+export async function takeHeard(): Promise<string> {
+  const r = await invoke<{ heard?: string }>('plugin:ultronvoice|wake', { op: 'take' }).catch(() => ({ heard: '' }));
+  return r.heard ?? '';
+}
+
+/** Delete the chats kept on this phone (those not yet uploaded to the PC). */
+export const clearLocalHistory = (): void => localStorage.removeItem(QUEUE);
+
+export type PhonePerms = Record<'microphone' | 'phone' | 'sms' | 'contacts' | 'notifications' | 'phoneControl' | 'alerts' | 'always', boolean>;
+
+/** This phone's permissions, or (grant) ask Android for one: microphone, phone, sms, contacts, notifications. */
+export const phonePerms = (grant = ''): Promise<PhonePerms> =>
+  invoke<PhonePerms>('plugin:ultronvoice|control', grant ? { op: 'grant', text: grant } : { op: 'perms' });
+
+const NAME = 'ultron.phone.name';
+/** The name Ultron answers to on this phone ('' = just Ultron). */
+export const phoneName = (): string => localStorage.getItem(NAME) ?? '';
+export const savePhoneName = (name: string): void => localStorage.setItem(NAME, name.trim());

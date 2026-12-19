@@ -4,9 +4,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { authHeaders } from '../lib/api';
-import { hub, type HistoryEntry } from '../lib/phone';
+import { alwaysListen, clearLocalHistory, fetchHistory, hub, loadLink, messageAlerts, onPhone, phoneName, phonePerms, saveLink, type HistoryEntry, type PhonePerms } from '../lib/phone';
+import { openControlSettings } from '../lib/phoneControl';
 
 async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  if (onPhone() && !hub()) throw new Error('Your PC is not linked. Link it in Settings > Phone, then try again.');
   const r = await fetch(hub() + path, {
     method,
     headers: authHeaders(body === undefined ? {} : { 'Content-Type': 'application/json' }),
@@ -77,7 +79,45 @@ function KeyInput({ row, onSave }: { row: KeyRow; onSave: (name: string, value: 
   );
 }
 
+/** On the phone: its own brain key, used when the PC is out of reach. PC keys stay on the PC. */
+function PhoneKeysDrawer({ onClose }: { onClose: () => void }) {
+  const [link, setLink] = useState(loadLink);
+  const [msg, setMsg] = useState('');
+  const set = (k: 'cloudBase' | 'cloudKey' | 'cloudModel') => (e: { target: { value: string } }) => setLink({ ...link, [k]: e.target.value });
+  return (
+    <Drawer title="API keys" onClose={onClose}>
+      <p className="jv-hint">
+        This phone's brain key, saved only on this phone. When your PC is linked, Ultron uses the PC's brain and keys;
+        change those in the app on your PC.
+      </p>
+      {msg && <p className="jv-hint jv-msg" role="status">{msg}</p>}
+      <fieldset>
+        <legend>Brain (online)</legend>
+        <label>
+          Endpoint
+          <input value={link.cloudBase} onChange={set('cloudBase')} />
+        </label>
+        <label>
+          Key
+          <input type="password" autoComplete="off" value={link.cloudKey} onChange={set('cloudKey')} placeholder="sk-or-..." />
+        </label>
+        <label>
+          Model
+          <input value={link.cloudModel} onChange={set('cloudModel')} />
+        </label>
+        <button className="jv-reset" onClick={() => (saveLink(link), setMsg(link.cloudKey ? 'Key saved on this phone.' : 'Key removed.'))}>
+          Save
+        </button>
+      </fieldset>
+    </Drawer>
+  );
+}
+
 export function KeysDrawer({ onClose }: { onClose: () => void }) {
+  return onPhone() ? <PhoneKeysDrawer onClose={onClose} /> : <PcKeysDrawer onClose={onClose} />;
+}
+
+function PcKeysDrawer({ onClose }: { onClose: () => void }) {
   const [state, setState] = useState<KeysState | null>(null);
   const [msg, setMsg] = useState('');
   useEffect(() => {
@@ -144,7 +184,63 @@ export function KeysDrawer({ onClose }: { onClose: () => void }) {
 type Group = { id: string; label: string; on: boolean; ask: boolean };
 type PermsState = { groups: Group[]; always_ask: string };
 
+const PHONE_PERMS: Array<[keyof PhonePerms, string, string]> = [
+  ['microphone', 'Microphone', 'Hear you.'],
+  ['contacts', 'Contacts', 'Find who to call or text by name.'],
+  ['phone', 'Phone calls', 'Call when you say yes.'],
+  ['sms', 'Text messages', 'Send texts when you say yes.'],
+  ['notifications', 'Notifications', 'Show "Ultron is listening" and "Ultron heard you".'],
+  ['alerts', 'Message alerts', 'Say who sent a new WhatsApp, text or missed call.'],
+  ['phoneControl', 'Phone control', 'Open apps, tap, type and scroll for you.'],
+  ['always', 'Always listen', 'Hear its name while the app is closed.'],
+];
+
+/** On the phone: Android's permissions for Ultron, each with a button to turn it on. */
+function PhonePermissionsDrawer({ onClose }: { onClose: () => void }) {
+  const [perms, setPerms] = useState<PhonePerms | null>(null);
+  const [msg, setMsg] = useState('');
+  const refresh = useCallback(() => phonePerms().then(setPerms, (e) => setMsg(String(e))), []);
+  useEffect(() => {
+    void refresh();
+    const back = () => document.visibilityState === 'visible' && void refresh(); // after Android's settings screen
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [refresh]);
+  const turnOn = (k: keyof PhonePerms) => {
+    if (k === 'alerts') return void messageAlerts(true);
+    if (k === 'phoneControl') return void openControlSettings();
+    if (k === 'always') return void alwaysListen('start', phoneName() || 'Ultron').then(refresh, (e) => setMsg(String(e)));
+    void phonePerms(k).then(setPerms, (e) => setMsg(String(e)));
+  };
+  return (
+    <Drawer title="Permissions" onClose={onClose}>
+      <p className="jv-hint">What Ultron may use on this phone. Calls, texts and WhatsApp still ask for your spoken yes every time.</p>
+      {msg && <p className="jv-hint jv-msg" role="status">{msg}</p>}
+      <ul className="jv-actions">
+        {PHONE_PERMS.map(([k, label, why]) => (
+          <li key={k} className="jv-keyrow">
+            <span>
+              <b>{label}</b>: {why}
+            </span>
+            {perms?.[k] ? (
+              <span aria-label={`${label} on`}>On</span>
+            ) : (
+              <button className="jv-reset" onClick={() => turnOn(k)}>
+                Turn on
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Drawer>
+  );
+}
+
 export function PermissionsDrawer({ onClose }: { onClose: () => void }) {
+  return onPhone() ? <PhonePermissionsDrawer onClose={onClose} /> : <PcPermissionsDrawer onClose={onClose} />;
+}
+
+function PcPermissionsDrawer({ onClose }: { onClose: () => void }) {
   const [state, setState] = useState<PermsState | null>(null);
   const [msg, setMsg] = useState('');
   useEffect(() => {
@@ -196,12 +292,14 @@ export function ChatsDrawer({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState('');
   const [msg, setMsg] = useState('');
   const [sure, setSure] = useState(false);
+  const local = onPhone() && !hub(); // phone without its PC: the chats kept on the phone
   useEffect(() => {
+    if (local) return void fetchHistory(500).then(setEntries);
     call<{ entries: HistoryEntry[] }>('/v1/ultron/history?limit=500').then(
       (d) => setEntries(d.entries),
       (e) => (setMsg(e.message), setEntries([])),
     );
-  }, []);
+  }, [local]);
   const days = useMemo(() => {
     const words = q.trim().toLowerCase();
     const out = new Map<string, HistoryEntry[]>();
@@ -213,13 +311,13 @@ export function ChatsDrawer({ onClose }: { onClose: () => void }) {
     return [...out].reverse(); // newest day first, each day read top to bottom
   }, [entries, q]);
   const clear = () =>
-    call('/v1/ultron/history', 'DELETE').then(
+    (local ? Promise.resolve(clearLocalHistory()) : call('/v1/ultron/history', 'DELETE')).then(
       () => (setEntries([]), setSure(false), setMsg('All chats deleted.')),
       (e) => setMsg(e.message),
     );
   return (
     <Drawer title="Chats" wide onClose={onClose}>
-      <p className="jv-hint">Everything you said to Ultron and what it answered, typed or by voice, newest day first. Saved on this PC.</p>
+      <p className="jv-hint">Everything you said to Ultron and what it answered, typed or by voice, newest day first. {local ? 'Saved on this phone; they move to your PC when you link it.' : 'Saved on this PC.'}</p>
       <label>
         Search
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Words in a chat" />

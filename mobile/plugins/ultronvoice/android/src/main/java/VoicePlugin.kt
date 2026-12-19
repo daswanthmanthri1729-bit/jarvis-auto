@@ -59,6 +59,13 @@ class ControlArgs {
 }
 
 @InvokeArg
+class WakeArgs {
+    var op: String = ""
+    var name: String = ""
+    var lang: String = ""
+}
+
+@InvokeArg
 class AlertArgs {
     var open: Boolean = false
 }
@@ -74,6 +81,7 @@ class AlertArgs {
         Permission(strings = [Manifest.permission.CALL_PHONE], alias = "phone"),
         Permission(strings = [Manifest.permission.SEND_SMS], alias = "sms"),
         Permission(strings = [Manifest.permission.READ_CONTACTS], alias = "contacts"),
+        Permission(strings = [Manifest.permission.POST_NOTIFICATIONS], alias = "notifications"),
     ]
 )
 class VoicePlugin(private val activity: Activity) : Plugin(activity) {
@@ -278,13 +286,26 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
         invoke.resolve()
     }
 
+    private fun alertsOn(): Boolean {
+        val me = ComponentName(activity, MessageAlerts::class.java).flattenToString()
+        return Settings.Secure.getString(activity.contentResolver, "enabled_notification_listeners")?.contains(me) == true
+    }
+
+    private fun perms(): JSObject {
+        val out = JSObject()
+        listOf("microphone", "phone", "sms", "contacts").forEach { out.put(it, granted(it)) }
+        out.put("notifications", Build.VERSION.SDK_INT < 33 || granted("notifications"))
+        return out.put("alerts", alertsOn()).put("phoneControl", PhoneControl.instance != null).put("always", WakeService.running)
+    }
+
+    @PermissionCallback
+    private fun afterGrant(invoke: Invoke) = invoke.resolve(perms())
+
     /** Is notification access on? With open=true, opens the Android screen to turn it on. */
     @Command
     fun alerts(invoke: Invoke) {
         val open = invoke.parseArgs(AlertArgs::class.java).open
-        val me = ComponentName(activity, MessageAlerts::class.java).flattenToString()
-        val on = Settings.Secure.getString(activity.contentResolver, "enabled_notification_listeners")
-            ?.contains(me) == true
+        val on = alertsOn()
         if (open && !on) activity.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         invoke.resolve(JSObject().put("on", on))
     }
@@ -298,6 +319,16 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
             val opened = PhoneControl.openApp(activity, a.text)
             if (opened == null) invoke.reject("I couldn't find an app called ${a.text}.")
             else invoke.resolve(JSObject().put("said", "Opened $opened."))
+            return
+        }
+        if (a.op == "perms") {
+            invoke.resolve(perms())
+            return
+        }
+        if (a.op == "grant") { // microphone, phone, sms, contacts or notifications
+            if (a.text !in listOf("microphone", "phone", "sms", "contacts", "notifications")) invoke.reject("Unknown permission ${a.text}.")
+            else if (granted(a.text)) invoke.resolve(perms())
+            else requestPermissionForAlias(a.text, invoke, "afterGrant")
             return
         }
         if (a.op == "settings") {
@@ -320,5 +351,50 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
             "press" -> if (hands.press(a.text)) invoke.resolve() else invoke.reject("I can't press ${a.text}.")
             else -> invoke.reject("Unknown phone control ${a.op}.")
         }
+    }
+
+    // ------------------------------------------------------------ always listen
+    /** WakeService.kt: hears the wake word while the app is closed. */
+    @Command
+    fun wake(invoke: Invoke) {
+        val a = invoke.parseArgs(WakeArgs::class.java)
+        val prefs = activity.getSharedPreferences(WakeService.PREFS, Context.MODE_PRIVATE)
+        val service = Intent(activity, WakeService::class.java)
+        when (a.op) {
+            "start" -> {
+                if (!granted("microphone")) { // notifications are asked too, but only the mic is required
+                    val wanted = if (Build.VERSION.SDK_INT >= 33) arrayOf("microphone", "notifications") else arrayOf("microphone")
+                    requestPermissionForAliases(wanted, invoke, "afterWake")
+                    return
+                }
+                if (Build.VERSION.SDK_INT >= 33 && !granted("notifications") && !prefs.getBoolean("askedNotes", false)) {
+                    prefs.edit().putBoolean("askedNotes", true).apply() // ask once; the service runs without it
+                    requestPermissionForAlias("notifications", invoke, "afterWake")
+                    return
+                }
+                prefs.edit().apply {
+                    if (a.name.isNotBlank()) putString("name", a.name)
+                    if (a.lang.isNotBlank()) putString("lang", a.lang)
+                }.apply()
+                if (Build.VERSION.SDK_INT >= 26) activity.startForegroundService(service) else activity.startService(service)
+                invoke.resolve(JSObject().put("on", true))
+            }
+            "stop" -> {
+                activity.stopService(service)
+                invoke.resolve(JSObject().put("on", false))
+            }
+            "take" -> {
+                val heard = prefs.getString("pending", "") ?: ""
+                prefs.edit().remove("pending").apply()
+                (activity.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager).cancel(42)
+                invoke.resolve(JSObject().put("heard", heard).put("on", WakeService.running))
+            }
+            else -> invoke.resolve(JSObject().put("on", WakeService.running))
+        }
+    }
+
+    @PermissionCallback
+    private fun afterWake(invoke: Invoke) {
+        if (granted("microphone")) wake(invoke) else invoke.reject("Microphone permission is needed to hear your wake word.")
     }
 }

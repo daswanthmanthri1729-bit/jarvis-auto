@@ -59,10 +59,16 @@ async fn control<R: Runtime>(app: AppHandle<R>, op: String, n: Option<i64>, text
     native(&app, "control", json!({ "op": op, "n": n.unwrap_or(0), "text": text.unwrap_or_default() })).await
 }
 
+/// Always listen: op is start, stop, status, or take (the command heard while closed).
+#[tauri::command]
+async fn wake<R: Runtime>(app: AppHandle<R>, op: String, name: Option<String>, lang: Option<String>) -> Result<Value, String> {
+    native(&app, "wake", json!({ "op": op, "name": name.unwrap_or_default(), "lang": lang.unwrap_or_default() })).await
+}
+
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("ultronvoice")
         .invoke_handler(tauri::generate_handler![
-            listen, speak, stop, call, sms, whatsapp, contacts, set_link, alerts, control
+            listen, speak, stop, call, sms, whatsapp, contacts, set_link, alerts, control, wake
         ])
         .setup(|app, api| {
             #[cfg(target_os = "android")]

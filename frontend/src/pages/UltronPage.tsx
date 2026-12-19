@@ -3,7 +3,7 @@ import type React from 'react';
 import { useNavigate } from 'react-router';
 import { ChevronDown, Crosshair, Eye, History, KeyRound, MessagesSquare, Mic, MicOff, Send, Settings2, ShieldCheck, Square, X } from 'lucide-react';
 import { authHeaders, synthesizeSpeech, transcribeAudio } from '../lib/api';
-import { checkLink, confirmText, fetchHistory, hub, isSynced, listenOnce, loadLink, logTurn, messageAlerts, onPhone, parsePhoneCommand, phoneContacts, runPhoneAction, saveLink, speakNative, stopNative, type PhoneAction, type PhoneLink } from '../lib/phone';
+import { alwaysListen, checkLink, confirmText, fetchHistory, hub, isSynced, listenOnce, loadLink, logTurn, messageAlerts, onPhone, parsePhoneCommand, phoneContacts, runPhoneAction, saveLink, phoneName, savePhoneName, speakNative, stopNative, takeHeard, type PhoneAction, type PhoneLink } from '../lib/phone';
 import { openControlSettings, PHONE_TASK, runOnPhone } from '../lib/phoneControl';
 import { drawSphere, fire, makeMesh } from '../lib/neuralSphere';
 import { isBargeIn, isPastEcho, tooShortToJudge } from '../lib/echo';
@@ -324,6 +324,7 @@ export function UltronPage() {
   const [nameDraft, setNameDraft] = useState('');
   const [nameMsg, setNameMsg] = useState('');
   useEffect(() => {
+    if (onPhone() && phoneName()) return void ((wakeName = phoneName()), setNameDraft(wakeName)); // the phone's own name wins
     fetch(hub() + '/v1/ultron/name', { headers: authHeaders() })
       .then((r) => (r.ok ? r.json() : { name: '' }))
       .then((d) => {
@@ -332,7 +333,19 @@ export function UltronPage() {
       })
       .catch(() => undefined);
   }, []);
-  const saveName = () =>
+  const saveName = async () => {
+    if (onPhone()) {
+      // Saved on the phone, so it works with or without the PC; the background listener learns it too.
+      const name = nameDraft.trim();
+      if (name && !/^[\p{L}]+( [\p{L}]+)?$/u.test(name)) return setNameMsg('Use one or two words, letters only.');
+      savePhoneName(name);
+      wakeName = name;
+      if (alwaysOn) await alwaysListen('start', name || 'Ultron', settingsRef.current.lang).catch(() => undefined);
+      return setNameMsg(name ? `Done. Say “${name}” (or “Ultron”) to call me.` : 'Back to just “Ultron”.');
+    }
+    return savePcName();
+  };
+  const savePcName = () =>
     fetch(hub() + '/v1/ultron/name', {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -358,6 +371,10 @@ export function UltronPage() {
   // Phone app: 'synced' = the PC answers (its brain, voice, history); else 'standalone'.
   const [link, setLinkState] = useState<'pc' | 'synced' | 'standalone'>(onPhone() ? 'standalone' : 'pc');
   const [phoneLink, setPhoneLink] = useState<PhoneLink>(loadLink);
+  const [alwaysOn, setAlwaysOn] = useState(false);
+  useEffect(() => {
+    if (onPhone()) void alwaysListen('status').then(setAlwaysOn, () => undefined);
+  }, []);
   const [pairing, setPairing] = useState<{ key: string; address: string | null } | null>(null);
   // Sponsorware: a supporter key opens new features a few weeks before everyone gets them.
   const [supporter, setSupporter] = useSupporter();
@@ -1153,6 +1170,22 @@ export function UltronPage() {
     [interrupt, orbBeat, respond, resume],
   );
   heardRef.current = (said) => void handleHeard(said);
+
+  // Android: answer what the background wake word heard while the app was closed.
+  useEffect(() => {
+    if (!onPhone()) return;
+    const take = () =>
+      void takeHeard().then((heard) => {
+        if (!heard) return;
+        phoneEarsRef.current = true; // keep the conversation going after the answer
+        if (heard.trim()) void respond(heard.trim());
+        else resume();
+      });
+    take();
+    const onShow = () => document.visibilityState === 'visible' && take();
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
+  }, [respond, resume]);
   bargeRef.current = () => {
     interrupt();
     resume();
@@ -2121,6 +2154,21 @@ export function UltronPage() {
                   <p className="jv-hint">
                     Turn on “Ultron message alerts” on the screen that opens. Ultron then says who a new WhatsApp, text or
                     missed call is from (never the message), here and on your PC when linked.
+                  </p>
+                  <button
+                    className="jv-reset"
+                    onClick={() =>
+                      void alwaysListen(alwaysOn ? 'stop' : 'start', named(), settingsRef.current.lang).then(setAlwaysOn, (e) =>
+                        setLog((l) => [...l, { role: 'system', text: `Always listen: ${(e as Error)?.message ?? e}` }]),
+                      )
+                    }
+                  >
+                    Always listen for “{named()}”: {alwaysOn ? 'on' : 'off'}
+                  </button>
+                  <p className="jv-hint">
+                    Ultron hears its name while the app is closed, like Siri, and opens to answer. Android shows a “Ultron is
+                    listening” notification while it is on. It uses more battery. If Ultron doesn't open by itself, tap the
+                    notification, or turn on Message alerts or Phone control below, which lets it open.
                   </p>
                   <button className="jv-reset" onClick={() => void openControlSettings()}>
                     Phone control: let Ultron tap, type and open apps
