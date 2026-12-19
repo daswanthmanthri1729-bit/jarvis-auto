@@ -372,3 +372,16 @@ Ultron tells you as each step is done. The reports are saved in `%USERPROFILE%\.
 To build the MVP, ask the Software Engineer. It asks for your yes first.
 
 **Standup.** Say *"how's the startup going?"* (or run `ultron startup --status`). Ultron also gives the standup every morning after the morning brief, and sends it to Telegram. When you finish one of your own steps, tell Ultron, for example *"the startup: I published the landing page"*, or run `ultron startup --done "published the landing page"`.
+
+## 15. Presentations by voice
+
+Say *"Ultron, make a 6-slide presentation on our launch plan"*. Ultron writes the slides, with titles, short bullets and speaker notes. It saves them in `Documents\Ultron Presentations` and opens the file. Name a format if you want a different one:
+
+| Say | You get | Made with (MIT) |
+|---|---|---|
+| (nothing) or "PowerPoint" | `.pptx`, opens in PowerPoint, Google Slides, Keynote | [python-pptx](https://github.com/scanny/python-pptx) |
+| "as web slides" | one `.html` file, opens in the browser (needs internet for the reveal.js files) | [reveal.js](https://github.com/hakimel/reveal.js) |
+| "as Marp" | `.marp.md`; `npx @marp-team/marp-cli file.marp.md --pptx` turns it into PowerPoint or PDF | [Marp](https://github.com/marp-team/marp) |
+| "as Slidev" | `.slides.md`; `npx @slidev/cli file.slides.md` presents it | [Slidev](https://github.com/slidevjs/slidev) |
+
+[PptxGenJS](https://github.com/gitbrent/PptxGenJS) makes the same `.pptx` files from JavaScript. Ultron's backend is Python, so python-pptx does that job here.

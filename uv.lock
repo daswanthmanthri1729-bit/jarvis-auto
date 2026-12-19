@@ -55,8 +55,8 @@ name = "agent-client-protocol"
 version = "1.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "pydantic-core", version = "2.50.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pydantic", marker = "python_full_version >= '3.12'" },
+    { name = "pydantic-core", marker = "python_full_version >= '3.12'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/14/e2/085f4857cb864c3a423d76e205f75e1da1643862fd452e5cec47c3078d79/agent_client_protocol-1.0.0.tar.gz", hash = "sha256:24914d9996aaeeb08931191382d0ca1028b83743e2797cc05ded39b3bb754425", size = 187237, upload-time = "2026-11-09T00:34:01.706Z" }
 wheels = [
@@ -263,7 +263,7 @@ dependencies = [
     { name = "docstring-parser", marker = "python_full_version >= '3.13' or (python_full_version == '3.12.*' and extra == 'extra-10-openjarvis-openhands') or (python_full_version < '3.12' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "httpx", marker = "python_full_version >= '3.13' or (python_full_version == '3.12.*' and extra == 'extra-10-openjarvis-openhands') or (python_full_version < '3.12' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "jiter", marker = "python_full_version >= '3.13' or (python_full_version == '3.12.*' and extra == 'extra-10-openjarvis-openhands') or (python_full_version < '3.12' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13' or (python_full_version == '3.12.*' and extra == 'extra-10-openjarvis-openhands') or (python_full_version < '3.12' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "pydantic", marker = "python_full_version >= '3.13' or (python_full_version == '3.12.*' and extra == 'extra-10-openjarvis-openhands') or (python_full_version < '3.12' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "sniffio", marker = "python_full_version >= '3.13' or (python_full_version == '3.12.*' and extra == 'extra-10-openjarvis-openhands') or (python_full_version < '3.12' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "typing-extensions", marker = "python_full_version >= '3.13' or (python_full_version == '3.12.*' and extra == 'extra-10-openjarvis-openhands') or (python_full_version < '3.12' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
@@ -277,14 +277,6 @@ name = "anthropic"
 version = "1.12.1"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'darwin'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'darwin'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
     "python_full_version == '3.12.*' and platform_machine == 's390x' and sys_platform == 'darwin'",
     "python_full_version == '3.12.*' and platform_machine == 's390x' and sys_platform == 'win32'",
     "python_full_version == '3.12.*' and platform_machine == 's390x' and sys_platform == 'emscripten'",
@@ -293,14 +285,21 @@ resolution-markers = [
     "python_full_version == '3.12.*' and platform_machine != 's390x' and sys_platform == 'win32'",
     "python_full_version == '3.12.*' and platform_machine != 's390x' and sys_platform == 'emscripten'",
     "python_full_version == '3.12.*' and platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'darwin'",
+    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'win32'",
+    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'emscripten'",
+    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'darwin'",
+    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'win32'",
+    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'emscripten'",
+    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
     { name = "anyio", marker = "python_full_version < '3.12' or (python_full_version == '3.12.*' and extra == 'extra-10-openjarvis-inference-litellm') or (python_full_version == '3.12.*' and extra != 'extra-10-openjarvis-openhands') or (python_full_version >= '3.13' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "docstring-parser", marker = "python_full_version < '3.12' or (python_full_version == '3.12.*' and extra == 'extra-10-openjarvis-inference-litellm') or (python_full_version == '3.12.*' and extra != 'extra-10-openjarvis-openhands') or (python_full_version >= '3.13' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "httpx2", marker = "python_full_version < '3.12' or (python_full_version == '3.12.*' and extra == 'extra-10-openjarvis-inference-litellm') or (python_full_version == '3.12.*' and extra != 'extra-10-openjarvis-openhands') or (python_full_version >= '3.13' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "jiter", marker = "python_full_version < '3.12' or (python_full_version == '3.12.*' and extra == 'extra-10-openjarvis-inference-litellm') or (python_full_version == '3.12.*' and extra != 'extra-10-openjarvis-openhands') or (python_full_version >= '3.13' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.13' and extra == 'extra-10-openjarvis-inference-litellm') or (python_full_version < '3.13' and extra != 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "pydantic", marker = "python_full_version < '3.12' or (python_full_version == '3.12.*' and extra == 'extra-10-openjarvis-inference-litellm') or (python_full_version == '3.12.*' and extra != 'extra-10-openjarvis-openhands') or (python_full_version >= '3.13' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "sniffio", marker = "python_full_version < '3.12' or (python_full_version == '3.12.*' and extra == 'extra-10-openjarvis-inference-litellm') or (python_full_version == '3.12.*' and extra != 'extra-10-openjarvis-openhands') or (python_full_version >= '3.13' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "typing-extensions", marker = "python_full_version < '3.12' or (python_full_version == '3.12.*' and extra == 'extra-10-openjarvis-inference-litellm') or (python_full_version == '3.12.*' and extra != 'extra-10-openjarvis-openhands') or (python_full_version >= '3.13' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
@@ -350,8 +349,8 @@ name = "apple-fm-sdk"
 version = "0.2.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "build" },
-    { name = "setuptools" },
+    { name = "build", marker = "sys_platform == 'darwin' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "setuptools", marker = "sys_platform == 'darwin' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a1/cb/2275d00b3bcf93501e68d8a76e7783280c65f8407f58fdab674b0677823c/apple_fm_sdk-0.2.2.tar.gz", hash = "sha256:1b5e221e5fc25a424fdeaa579588b65e80d23261c82ad6c7a7734a206b14ef89", size = 112217, upload-time = "2026-11-11T00:58:02.507Z" }
 
@@ -730,7 +729,7 @@ dependencies = [
     { name = "portalocker", marker = "python_full_version >= '3.12'" },
     { name = "posthog", marker = "python_full_version >= '3.12'" },
     { name = "psutil", marker = "python_full_version >= '3.12'" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pydantic", marker = "python_full_version >= '3.12'" },
     { name = "pyobjc", marker = "python_full_version >= '3.12' and platform_system == 'darwin'" },
     { name = "pyotp", marker = "python_full_version >= '3.12'" },
     { name = "pypdf", marker = "python_full_version >= '3.12'" },
@@ -756,7 +755,7 @@ dependencies = [
     { name = "certifi", marker = "python_full_version >= '3.12'" },
     { name = "httpx", marker = "python_full_version >= '3.12'" },
     { name = "idna", marker = "python_full_version >= '3.12'" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pydantic", marker = "python_full_version >= '3.12'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/51/d0/b63a02bae2b0e31a2e3e86646d83dbe3871a4c8a98b6d83273e52ee64caa/browser_use_sdk-3.15.0.tar.gz", hash = "sha256:8c9c42f4516bc5d1f6cc4b7eca3bc40b7a19d03bedee802f93ce7376d57f95b7", size = 85943, upload-time = "2026-12-10T16:21:42.741Z" }
 wheels = [
@@ -771,7 +770,7 @@ dependencies = [
     { name = "aiofiles", marker = "python_full_version >= '3.12'" },
     { name = "anyio", marker = "python_full_version >= '3.12'" },
     { name = "portalocker", marker = "python_full_version >= '3.12'" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pydantic", marker = "python_full_version >= '3.12'" },
     { name = "typing-extensions", marker = "python_full_version >= '3.12'" },
     { name = "uuid7", marker = "python_full_version >= '3.12'" },
 ]
@@ -785,9 +784,8 @@ name = "build"
 version = "1.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "colorama", marker = "(os_name == 'nt' and sys_platform != 'darwin') or (os_name != 'nt' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "packaging" },
-    { name = "pyproject-hooks" },
+    { name = "packaging", marker = "sys_platform == 'darwin' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "pyproject-hooks", marker = "sys_platform == 'darwin' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/78/e0/df5e171f685f82f37b12e1f208064e24244911079d7b767447d1af7e0d70/build-1.5.0.tar.gz", hash = "sha256:302c22c3ba2a0fd5f3911918651341ebb3896176cbdec15bd421f80b1afc7647", size = 89796, upload-time = "2026-04-30T03:18:25.17Z" }
 wheels = [
@@ -1117,8 +1115,7 @@ version = "0.17.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "loguru" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "torch" },
     { name = "transformers" },
 ]
@@ -1425,43 +1422,43 @@ wheels = [
 
 [package.optional-dependencies]
 cublas = [
-    { name = "nvidia-cublas", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "nvidia-cuda-nvrtc", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-cublas", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-cuda-nvrtc", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 cudart = [
-    { name = "nvidia-cuda-runtime", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-cuda-runtime", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 cufft = [
-    { name = "nvidia-cufft", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "nvidia-nvjitlink", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-cufft", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-nvjitlink", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 cufile = [
     { name = "nvidia-cufile", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 cupti = [
-    { name = "nvidia-cuda-cupti", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-cuda-cupti", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 curand = [
-    { name = "nvidia-curand", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-curand", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 cusolver = [
-    { name = "nvidia-cublas", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "nvidia-cusolver", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "nvidia-cusparse", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "nvidia-nvjitlink", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-cublas", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-cusolver", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-cusparse", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-nvjitlink", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 cusparse = [
-    { name = "nvidia-cusparse", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "nvidia-nvjitlink", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-cusparse", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-nvjitlink", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 nvjitlink = [
-    { name = "nvidia-nvjitlink", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-nvjitlink", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 nvrtc = [
-    { name = "nvidia-cuda-nvrtc", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-cuda-nvrtc", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 nvtx = [
-    { name = "nvidia-nvtx", marker = "(platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-nvtx", marker = "(platform_machine != 'aarch64' and platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 
 [[package]]
@@ -1522,8 +1519,7 @@ dependencies = [
     { name = "anyio" },
     { name = "distro" },
     { name = "httpx" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "sniffio" },
     { name = "typing-extensions" },
 ]
@@ -1641,10 +1637,8 @@ version = "6.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
-    { name = "pydantic-core", version = "2.50.4", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic-core", version = "2.50.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
+    { name = "pydantic-core" },
     { name = "typing-extensions" },
     { name = "websockets" },
 ]
@@ -1809,8 +1803,7 @@ dependencies = [
     { name = "json-repair" },
     { name = "jsonschema" },
     { name = "orjson" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "pyyaml" },
     { name = "regex" },
     { name = "requests" },
@@ -1939,8 +1932,7 @@ version = "0.136.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "starlette" },
     { name = "typing-extensions" },
     { name = "typing-inspection" },
@@ -1990,8 +1982,7 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "fastar" },
     { name = "httpx" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, extra = ["email"], marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, extra = ["email"], marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic", extra = ["email"] },
     { name = "rich-toolkit" },
     { name = "rignore" },
     { name = "sentry-sdk" },
@@ -2107,7 +2098,7 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "mcp-types", version = "2.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "platformdirs", marker = "python_full_version >= '3.12'" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, extra = ["email"], marker = "(python_full_version >= '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "pydantic", extra = ["email"], marker = "(python_full_version >= '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "pydantic-settings", marker = "python_full_version >= '3.12'" },
     { name = "python-dotenv", marker = "python_full_version >= '3.12'" },
     { name = "rich", marker = "python_full_version >= '3.12'" },
@@ -2558,8 +2549,7 @@ dependencies = [
     { name = "distro" },
     { name = "google-auth", extra = ["requests"] },
     { name = "httpx" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "requests" },
     { name = "sniffio" },
     { name = "tenacity" },
@@ -2675,7 +2665,7 @@ dependencies = [
     { name = "anyio", marker = "python_full_version >= '3.12'" },
     { name = "distro", marker = "python_full_version >= '3.12'" },
     { name = "httpx", marker = "python_full_version >= '3.12'" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pydantic", marker = "python_full_version >= '3.12'" },
     { name = "sniffio", marker = "python_full_version >= '3.12'" },
     { name = "typing-extensions", marker = "python_full_version >= '3.12'" },
 ]
@@ -3352,8 +3342,7 @@ dependencies = [
     { name = "aiohttp" },
     { name = "deprecated" },
     { name = "future" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "python-dateutil" },
     { name = "requests" },
     { name = "urllib3" },
@@ -3411,7 +3400,7 @@ dependencies = [
     { name = "jsonschema", marker = "python_full_version >= '3.12'" },
     { name = "openai", marker = "python_full_version >= '3.12'" },
     { name = "packaging", marker = "python_full_version >= '3.12'" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pydantic", marker = "python_full_version >= '3.12'" },
     { name = "pydantic-settings", marker = "python_full_version >= '3.12'" },
     { name = "python-dotenv", marker = "python_full_version >= '3.12'" },
     { name = "pyyaml", marker = "python_full_version >= '3.12'" },
@@ -3475,7 +3464,7 @@ dependencies = [
     { name = "jsonschema" },
     { name = "openai" },
     { name = "packaging" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" } },
+    { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "python-dotenv" },
     { name = "pyyaml" },
@@ -3537,8 +3526,7 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "interegular" },
     { name = "packaging" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "pyyaml" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/84/d5/41cd417ba7dfdbbcfe46cebf81fb3dfd7c591b89897560ad05bb410a465d/lm_format_enforcer-0.11.3.tar.gz", hash = "sha256:e68081c108719cce284a9bcc889709b26ffb085a1945b5eba3a12cfa96d528da", size = 40258, upload-time = "2025-08-24T19:37:47.527Z" }
@@ -3565,7 +3553,7 @@ dependencies = [
     { name = "opentelemetry-semantic-conventions-ai", marker = "python_full_version >= '3.12'" },
     { name = "orjson", marker = "python_full_version >= '3.12'" },
     { name = "packaging", marker = "python_full_version >= '3.12'" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pydantic", marker = "python_full_version >= '3.12'" },
     { name = "python-dotenv", marker = "python_full_version >= '3.12'" },
     { name = "tenacity", marker = "python_full_version >= '3.12'" },
     { name = "tqdm", marker = "python_full_version >= '3.12'" },
@@ -3932,8 +3920,7 @@ dependencies = [
     { name = "jsonschema", marker = "python_full_version < '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "mcp-types", version = "2.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "opentelemetry-api", marker = "python_full_version < '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-inference-litellm') or (python_full_version < '3.12' and extra != 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "pydantic", marker = "python_full_version < '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "pyjwt", extra = ["crypto"], marker = "python_full_version < '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "python-multipart", marker = "python_full_version < '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "pywin32", marker = "(python_full_version < '3.12' and sys_platform == 'win32') or (python_full_version >= '3.12' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
@@ -3976,7 +3963,7 @@ dependencies = [
     { name = "jsonschema", marker = "python_full_version >= '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "mcp-types", version = "2.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "opentelemetry-api", marker = "python_full_version >= '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "pydantic", marker = "python_full_version >= '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "pyjwt", extra = ["crypto"], marker = "python_full_version >= '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "python-multipart", marker = "python_full_version >= '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "pywin32", marker = "(python_full_version >= '3.12' and sys_platform == 'win32') or (python_full_version < '3.12' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform != 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
@@ -4006,8 +3993,7 @@ resolution-markers = [
     "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-inference-litellm') or (python_full_version < '3.12' and extra != 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "pydantic", marker = "python_full_version < '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "typing-extensions", marker = "python_full_version < '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ae/91/762d7755d971aff8a28d75f7961656148edf27875c8026e6385aaab08ae7/mcp_types-2.2.0.tar.gz", hash = "sha256:d3ed53703ddd10d9c6399f29d322bb66f3f67ab41348ac8556ba23e07fedefad", size = 65892, upload-time = "2026-09-07T16:06:25.187Z" }
@@ -4038,7 +4024,7 @@ resolution-markers = [
     "python_full_version == '3.12.*' and platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "pydantic", marker = "python_full_version >= '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "typing-extensions", marker = "python_full_version >= '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9e/2d/7c251e34207f6c51000312fc8839111ac45cfe02023f90b44e7f1051dd8e/mcp_types-2.3.0.tar.gz", hash = "sha256:d1e46549edb35ee19a94940fcee6d1addd7e589ab7ea92dda83f5d84781fc362", size = 65898, upload-time = "2026-10-02T22:06:57.863Z" }
@@ -4106,8 +4092,7 @@ dependencies = [
     { name = "jsonschema" },
     { name = "numpy" },
     { name = "pillow" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "pydantic-extra-types", extra = ["pycountry"] },
     { name = "requests" },
     { name = "tiktoken" },
@@ -4324,14 +4309,14 @@ name = "mlx-lm"
 version = "0.31.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "jinja2" },
+    { name = "jinja2", marker = "sys_platform == 'darwin' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "mlx", marker = "sys_platform == 'darwin' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "numpy" },
-    { name = "protobuf", version = "6.33.5", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 's390x' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "protobuf", version = "7.36.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 's390x' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pyyaml" },
-    { name = "sentencepiece" },
-    { name = "transformers" },
+    { name = "numpy", marker = "sys_platform == 'darwin' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "protobuf", version = "6.33.5", source = { registry = "https://pypi.org/simple" }, marker = "(platform_machine != 's390x' and sys_platform == 'darwin') or (platform_machine == 's390x' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform != 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "protobuf", version = "7.36.1", source = { registry = "https://pypi.org/simple" }, marker = "(platform_machine == 's390x' and sys_platform == 'darwin') or (platform_machine != 's390x' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform != 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "pyyaml", marker = "sys_platform == 'darwin' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "sentencepiece", marker = "sys_platform == 'darwin' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "transformers", marker = "sys_platform == 'darwin' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/84/94/9a38d6b0c6fcca995b9136c94eb7da1e9c5165652edf228b96b29960fa7a/mlx_lm-0.31.3.tar.gz", hash = "sha256:61eb0e3ba09444f77f874aff295401d7ccd20b39495cbbce0c782a15474ce733", size = 304318, upload-time = "2026-04-22T07:37:27.922Z" }
 wheels = [
@@ -4356,8 +4341,7 @@ dependencies = [
     { name = "fastapi" },
     { name = "httpx" },
     { name = "jmespath" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "setuptools" },
     { name = "starlette" },
     { name = "supervisor" },
@@ -4712,7 +4696,7 @@ name = "nvidia-cublas"
 version = "13.1.1.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cuda-nvrtc" },
+    { name = "nvidia-cuda-nvrtc", marker = "(sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'emscripten' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a7/a1/0bd24ee8c8d03adac032fd2909426a00c88f8c57961b1277ded97f91119f/nvidia_cublas-13.1.1.3-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:b7a210458267ac818974c53038fbec2e969d5c99f305ab15c72522fa9f001dd5", size = 542848918, upload-time = "2026-04-08T18:46:22.985Z" },
@@ -4793,7 +4777,7 @@ name = "nvidia-cudnn-cu13"
 version = "9.20.0.48"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas" },
+    { name = "nvidia-cublas", marker = "(sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'emscripten' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/56/c5/83384d846b2fd17c44bd499b36c75a45ed4f095fbbb2252294e89cea5c5c/nvidia_cudnn_cu13-9.20.0.48-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:e31454ae00094b0c55319d9d15b6fa2fc50a9e1c0f5c8c80fb75258234e731e1", size = 444574296, upload-time = "2026-03-09T19:28:27.751Z" },
@@ -4826,7 +4810,7 @@ name = "nvidia-cufft"
 version = "12.0.0.61"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-nvjitlink", marker = "(platform_machine != 's390x' and sys_platform != 'darwin') or (platform_machine == 's390x' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-nvjitlink", marker = "(platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32') or (platform_machine == 's390x' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'emscripten' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8b/ae/f417a75c0259e85c1d2f83ca4e960289a5f814ed0cea74d18c353d3e989d/nvidia_cufft-12.0.0.61-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:2708c852ef8cd89d1d2068bdbece0aa188813a0c934db3779b9b1faa8442e5f5", size = 214053554, upload-time = "2025-09-04T08:31:38.196Z" },
@@ -4858,9 +4842,9 @@ name = "nvidia-cusolver"
 version = "12.0.4.66"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas", marker = "(platform_machine != 's390x' and sys_platform != 'darwin') or (platform_machine == 's390x' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "nvidia-cusparse", marker = "(platform_machine != 's390x' and sys_platform != 'darwin') or (platform_machine == 's390x' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "nvidia-nvjitlink", marker = "(platform_machine != 's390x' and sys_platform != 'darwin') or (platform_machine == 's390x' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-cublas", marker = "(platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32') or (platform_machine == 's390x' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'emscripten' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-cusparse", marker = "(platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32') or (platform_machine == 's390x' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'emscripten' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-nvjitlink", marker = "(platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32') or (platform_machine == 's390x' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'emscripten' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c8/c3/b30c9e935fc01e3da443ec0116ed1b2a009bb867f5324d3f2d7e533e776b/nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:02c2457eaa9e39de20f880f4bd8820e6a1cfb9f9a34f820eb12a155aa5bc92d2", size = 223467760, upload-time = "2025-09-04T08:33:04.222Z" },
@@ -4873,7 +4857,7 @@ name = "nvidia-cusparse"
 version = "12.6.3.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-nvjitlink", marker = "(platform_machine != 's390x' and sys_platform != 'darwin') or (platform_machine == 's390x' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-nvjitlink", marker = "(platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32') or (platform_machine == 's390x' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'emscripten' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f8/94/5c26f33738ae35276672f12615a64bd008ed5be6d1ebcb23579285d960a9/nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:80bcc4662f23f1054ee334a15c72b8940402975e0eab63178fc7e670aa59472c", size = 162155568, upload-time = "2025-09-04T08:33:42.864Z" },
@@ -5084,7 +5068,7 @@ version = "0.6.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx", marker = "python_full_version >= '3.12'" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pydantic", marker = "python_full_version >= '3.12'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/2b/27/5be700d820dc5e429519777bb97102576042e1168ccd138c61774b7eb6d2/ollama-0.6.5.tar.gz", hash = "sha256:0d1eb35e5ed7ab98c87a08b2f9012abb491ce96cedfcc06ee3985f384d5284cd", size = 59995, upload-time = "2026-12-03T22:42:47.785Z" }
 wheels = [
@@ -5133,8 +5117,7 @@ dependencies = [
     { name = "distro" },
     { name = "httpx" },
     { name = "jiter" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "sniffio" },
     { name = "tqdm" },
     { name = "typing-extensions" },
@@ -5149,7 +5132,7 @@ name = "openapi-pydantic"
 version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pydantic", marker = "python_full_version >= '3.12'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/2b/32/0c9bd3e4e847cd6117b64dbef4cf810faa9cdbd6689323b811569cc8a1b8/openapi_pydantic-0.6.0.tar.gz", hash = "sha256:11f3ac6ad41521fc156381ec587246b0c0ecea523bd9565ed74d3e7fac9d91cd", size = 1667049, upload-time = "2026-10-02T12:20:00.508Z" }
 wheels = [
@@ -5212,7 +5195,7 @@ dependencies = [
     { name = "litellm", version = "1.108.33", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "lmnr", marker = "python_full_version >= '3.12'" },
     { name = "pillow", marker = "python_full_version >= '3.12'" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pydantic", marker = "python_full_version >= '3.12'" },
     { name = "python-frontmatter", marker = "python_full_version >= '3.12'" },
     { name = "python-json-logger", version = "4.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "tenacity", marker = "python_full_version >= '3.12'" },
@@ -5239,7 +5222,7 @@ dependencies = [
     { name = "libtmux", marker = "python_full_version >= '3.12'" },
     { name = "openhands-sdk", marker = "python_full_version >= '3.12'" },
     { name = "psutil", marker = "python_full_version >= '3.12'" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pydantic", marker = "python_full_version >= '3.12'" },
     { name = "tom-swe", marker = "python_full_version >= '3.12'" },
     { name = "tree-sitter", marker = "python_full_version >= '3.12'" },
     { name = "tree-sitter-bash", marker = "python_full_version >= '3.12'" },
@@ -5268,6 +5251,7 @@ dependencies = [
     { name = "posthog" },
     { name = "psutil" },
     { name = "pygments" },
+    { name = "python-pptx" },
     { name = "python-telegram-bot" },
     { name = "requests" },
     { name = "rich" },
@@ -5344,8 +5328,7 @@ desktop = [
     { name = "faster-whisper" },
     { name = "numpy" },
     { name = "onnxruntime", marker = "(platform_machine == 'x86_64' and sys_platform == 'darwin') or (platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform != 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "python-multipart" },
     { name = "sounddevice" },
     { name = "soundfile" },
@@ -5465,8 +5448,7 @@ security-signing = [
 ]
 server = [
     { name = "fastapi" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "python-multipart" },
     { name = "uvicorn" },
 ]
@@ -5600,6 +5582,7 @@ requires-dist = [
     { name = "pytest-xdist", marker = "extra == 'dev'", specifier = ">=3" },
     { name = "python-multipart", marker = "extra == 'desktop'", specifier = ">=0.0.9" },
     { name = "python-multipart", marker = "extra == 'server'", specifier = ">=0.0.9" },
+    { name = "python-pptx", specifier = ">=1.0.2" },
     { name = "python-telegram-bot", specifier = ">=22.8" },
     { name = "python-telegram-bot", marker = "extra == 'channel-telegram'", specifier = ">=21.0" },
     { name = "rank-bm25", marker = "extra == 'memory-bm25'", specifier = ">=0.2.2" },
@@ -5912,8 +5895,7 @@ name = "oss-harmony"
 version = "0.0.12"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/12/56/9f5b3e589e78849575f1a64e2fd717a16af6a01ba0fd2fc7476db7557587/oss_harmony-0.0.12.tar.gz", hash = "sha256:6a2dd2db3ecd5ac771768c0a3091a2e1ee1354cbfcd61efa1283c26f300f0fcd", size = 2199039, upload-time = "2026-10-29T13:52:09.735Z" }
 wheels = [
@@ -6863,69 +6845,13 @@ wheels = [
 
 [[package]]
 name = "pydantic"
-version = "2.14.3"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'darwin'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'darwin'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "annotated-types", marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic-core", version = "2.50.4", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "typing-extensions", marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "typing-inspection", marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/b4/fc/1203d011145c98ddce3cd2f505bb54375ef8d43223053df6bfcf3c746f46/pydantic-2.14.3.tar.gz", hash = "sha256:1054f237f4d4733e5a30e1e2333bd33a2004ab9ab1510bd053a9a31bb48e232d", size = 925636, upload-time = "2026-11-05T09:17:04.686Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/72/b8/b864503789ef5c58597d2a7b4adbee62c26440ab1e682581fc6838df8947/pydantic-2.14.3-py3-none-any.whl", hash = "sha256:3f7b347782ab7e4cf4c798496ae3a82787d9f21ec12676a9c564355eeef8daa8", size = 494071, upload-time = "2026-11-05T09:17:02.426Z" },
-]
-
-[package.optional-dependencies]
-email = [
-    { name = "email-validator", marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-]
-
-[[package]]
-name = "pydantic"
 version = "2.14.4"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.13' and platform_machine == 's390x' and sys_platform == 'darwin'",
-    "python_full_version >= '3.13' and platform_machine == 's390x' and sys_platform == 'win32'",
-    "python_full_version >= '3.13' and platform_machine == 's390x' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.13' and platform_machine == 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version >= '3.13' and platform_machine != 's390x' and sys_platform == 'darwin'",
-    "python_full_version >= '3.13' and platform_machine != 's390x' and sys_platform == 'win32'",
-    "python_full_version >= '3.13' and platform_machine != 's390x' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.13' and platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version == '3.12.*' and platform_machine == 's390x' and sys_platform == 'darwin'",
-    "python_full_version == '3.12.*' and platform_machine == 's390x' and sys_platform == 'win32'",
-    "python_full_version == '3.12.*' and platform_machine == 's390x' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and platform_machine == 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version == '3.12.*' and platform_machine != 's390x' and sys_platform == 'darwin'",
-    "python_full_version == '3.12.*' and platform_machine != 's390x' and sys_platform == 'win32'",
-    "python_full_version == '3.12.*' and platform_machine != 's390x' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'darwin'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'darwin'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
 dependencies = [
-    { name = "annotated-types", marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
-    { name = "pydantic-core", version = "2.50.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
-    { name = "typing-extensions", marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
-    { name = "typing-inspection", marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "annotated-types" },
+    { name = "pydantic-core" },
+    { name = "typing-extensions" },
+    { name = "typing-inspection" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/8e/25/3ec212432a6031b65f043eaca9c820ddf87c0d0aa330023e64f79fcb5db6/pydantic-2.14.4.tar.gz", hash = "sha256:7c19f1d46f8accf55a4617a6116e1ade64840870f397b846a2c53fb9019414ba", size = 927354, upload-time = "2026-11-19T12:57:39.767Z" }
 wheels = [
@@ -6934,126 +6860,15 @@ wheels = [
 
 [package.optional-dependencies]
 email = [
-    { name = "email-validator", marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
-]
-
-[[package]]
-name = "pydantic-core"
-version = "2.50.4"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'darwin'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'darwin'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "typing-extensions", marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/9c/0f/34f9ce4ba701dd0b815033ef94d99b56f66200e578ee6052aa3ac26f064e/pydantic_core-2.50.4.tar.gz", hash = "sha256:aead3b74b68396bf0feab5d57e050b730ded7df55853c1e048a87e00aaf033c6", size = 522249, upload-time = "2026-11-05T09:15:26.774Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/df/00/85e80811834d7cbd9bc228f9b5cdf8ec0edd69b55351ad720aac8c412d8c/pydantic_core-2.50.4-cp311-cp311-macosx_10_12_x86_64.whl", hash = "sha256:3e547ceec1da7382f01f9e13963023e53367a71802c88778b21b9645a077cbdf", size = 2170584, upload-time = "2026-11-05T09:11:41.139Z" },
-    { url = "https://files.pythonhosted.org/packages/a3/f1/438de1fb99d717dcc6521922478dc16ef7b757302d4fc1f7faba3aaeac09/pydantic_core-2.50.4-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:c813ada7a651193acda85b6bc1cf12abd4b37cd25c7c6a75d7183512cc374969", size = 2128471, upload-time = "2026-11-05T09:11:42.65Z" },
-    { url = "https://files.pythonhosted.org/packages/b7/74/f21ab568c6d3f315988b40e53f809c95b63fafc5403332963aa6dfc2c054/pydantic_core-2.50.4-cp311-cp311-manylinux1_i686.manylinux_2_5_i686.whl", hash = "sha256:57fa0a9490785139f1a4e4f43891830d55dfe4408845c0c9cb5eff4aeaf75f69", size = 2281509, upload-time = "2026-11-05T09:11:44.359Z" },
-    { url = "https://files.pythonhosted.org/packages/a1/42/24ed3ea8e2fb6463c9ba5b8b1f089e69040905c7fd81dcfa6f52fcc692d5/pydantic_core-2.50.4-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:30d4dc35bc0eea52202a90b3820445ee0072c820241bfa710a623a078c9b267b", size = 2128064, upload-time = "2026-11-05T09:11:46.01Z" },
-    { url = "https://files.pythonhosted.org/packages/d6/d1/44f541b2c18a46df6f18281a557acefeb5bbf0733a0b80b0a5e835e10ee4/pydantic_core-2.50.4-cp311-cp311-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:789f88dea57841cdebef392b5d6e90444d767117e9ff2e0d9172df5c9de6690c", size = 2214472, upload-time = "2026-11-05T09:11:47.503Z" },
-    { url = "https://files.pythonhosted.org/packages/bd/1b/e9a9ad8733e8051abca9e4acce37ba3ddd13930fd3b8730f4c7816fa979a/pydantic_core-2.50.4-cp311-cp311-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:d690121e80ab16e623415351ab24713534d4e500b3cadff216409cb6826063d4", size = 2401153, upload-time = "2026-11-05T09:11:49.403Z" },
-    { url = "https://files.pythonhosted.org/packages/79/84/d88e8e6aa42d4d677666d6625db9177ad6851be9e7564a25aeb0b0cbcaf2/pydantic_core-2.50.4-cp311-cp311-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:b42f64825f5d750228f08318a9bf4d723b7ecb4c472aedcb3013c3ec2dc1f949", size = 2453307, upload-time = "2026-11-05T09:11:51.118Z" },
-    { url = "https://files.pythonhosted.org/packages/56/51/cbb7a1bc0196ff94d3478d265eed7449f811759988eb760d41f4edd0893b/pydantic_core-2.50.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:0574866e05f6adeecc520d87e87dd06210c0a51706341f6ef8421572f5a64444", size = 2253434, upload-time = "2026-11-05T09:11:52.997Z" },
-    { url = "https://files.pythonhosted.org/packages/9e/04/206b4881d631033ae88f005da6e11bd610c850e1850217342c03053d253b/pydantic_core-2.50.4-cp311-cp311-manylinux_2_31_riscv64.whl", hash = "sha256:dcf2c7eaaa4cafe8e49b017e5bb49e76e084ab6f0cd712ee4019c812b5cf68b8", size = 2279365, upload-time = "2026-11-05T09:11:54.822Z" },
-    { url = "https://files.pythonhosted.org/packages/a1/7c/d815b5a3f83069b283d3b6a2e61de6e14baac3b20c6cd3418e9e629551cf/pydantic_core-2.50.4-cp311-cp311-musllinux_1_1_aarch64.whl", hash = "sha256:3b8ee2589a082739c522c1fe4be227412fcf108b903abb6672ae2f5570558882", size = 2319407, upload-time = "2026-11-05T09:11:56.46Z" },
-    { url = "https://files.pythonhosted.org/packages/ee/00/c9a483276d1052d5142e1e01eccac97d939f83a3a3fd94c4766495a9b807/pydantic_core-2.50.4-cp311-cp311-musllinux_1_1_armv7l.whl", hash = "sha256:aec3c2d741a8e3ee993de7f95f37afb51e31b169c95dbd29da4cf6688f340914", size = 2489900, upload-time = "2026-11-05T09:11:58.102Z" },
-    { url = "https://files.pythonhosted.org/packages/2d/b5/8cd8ee29a1d63ad47f95593384df92476cef6896c644f280db0748b8e76b/pydantic_core-2.50.4-cp311-cp311-musllinux_1_1_x86_64.whl", hash = "sha256:8923fcd49f875e8a0448d7223d1fdf1a9973ae2d1f20d4158753ceb8909facd2", size = 2497732, upload-time = "2026-11-05T09:11:59.928Z" },
-    { url = "https://files.pythonhosted.org/packages/60/31/050a48c0c373df16442ac07f3fa167414bb0e22f54a3e886f6d6cb7ad1d4/pydantic_core-2.50.4-cp311-cp311-win32.whl", hash = "sha256:fc04affef30be98c1f36f0c422a4061ef618fdc1dde79f5ad5458dd496fecffa", size = 2132347, upload-time = "2026-11-05T09:12:01.928Z" },
-    { url = "https://files.pythonhosted.org/packages/c6/06/cebeeb7a8e87b42a3d8bc189d0d400e47df5d1736cb326764bae8a74c433/pydantic_core-2.50.4-cp311-cp311-win_amd64.whl", hash = "sha256:15bece43a02ad543c621c8305e67dedb5f27d378c5ba741e5a2c36523f8ef37f", size = 2255970, upload-time = "2026-11-05T09:12:03.888Z" },
-    { url = "https://files.pythonhosted.org/packages/46/db/5b4bf14347da658c994483043fbabffedcab98929c41c261ec168c3c1f87/pydantic_core-2.50.4-cp311-cp311-win_arm64.whl", hash = "sha256:e498900bfbf7ddddd862f810440c09e9b81674739e8a11d619b40906dccd4a9a", size = 2196799, upload-time = "2026-11-05T09:12:05.389Z" },
-    { url = "https://files.pythonhosted.org/packages/10/bf/d1f6b81709538f831ebe1c42f50fb89db3dfda06f9e9b1ea24e90fc69209/pydantic_core-2.50.4-cp312-cp312-macosx_10_12_x86_64.whl", hash = "sha256:32a991aebd165f227b7c7c60bb9d66c2c7de9c24308552da264c9938fde0f8d6", size = 2231444, upload-time = "2026-11-05T09:12:06.969Z" },
-    { url = "https://files.pythonhosted.org/packages/c1/39/6618e541658d5a687a8d4962fc304350073a8f322bc4c62e8ed4c2d514d6/pydantic_core-2.50.4-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:1e20cbde2b6deb33a51d08cd168454dd9044ec7d4474056f4d98d63f51578783", size = 2108048, upload-time = "2026-11-05T09:12:08.85Z" },
-    { url = "https://files.pythonhosted.org/packages/d9/54/1c941fffa4e14bfc9ab0cd4977075f0e03201447856130d08a33cd45e47b/pydantic_core-2.50.4-cp312-cp312-manylinux1_i686.manylinux_2_5_i686.whl", hash = "sha256:8cceae48ae7f94990c2f4e36291e9ec9868735e8b0f19e4489a17b0422338466", size = 2256866, upload-time = "2026-11-05T09:12:10.495Z" },
-    { url = "https://files.pythonhosted.org/packages/61/a0/8028ef3e014be522ce43060aeac82a5be2288215e660866f5e6260acc123/pydantic_core-2.50.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:16902a147b3da4840612164a5e67947104d63e978f7a57c395877a5e26690b9c", size = 2125682, upload-time = "2026-11-05T09:12:12.278Z" },
-    { url = "https://files.pythonhosted.org/packages/c3/f2/b98bb73b1734ec4e42e786a766abc24f3c89620a0ddbaf8aa14e4b4c628c/pydantic_core-2.50.4-cp312-cp312-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:d6e3485a5e5c01fb5339c1ee3d4b9e21e2135a2a9d44caafb71acd994487ee7c", size = 2197108, upload-time = "2026-11-05T09:12:13.873Z" },
-    { url = "https://files.pythonhosted.org/packages/f1/d1/7a7142786781400143e8806633fe5b65e2d407c311041fc9494490f05b18/pydantic_core-2.50.4-cp312-cp312-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:629eae995185540406e3635df5d5cf1d44f19ea240840b835d3f44541ff694d8", size = 2380521, upload-time = "2026-11-05T09:12:15.539Z" },
-    { url = "https://files.pythonhosted.org/packages/b5/34/cf710ca48d4498b04a3ea605d45892675dc2b14a94a25121a8d03f56d3e9/pydantic_core-2.50.4-cp312-cp312-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:41b2cd8b29dbb5a4c9828a70f50d1abfc92011115c813213d3a91205c6f731b3", size = 2457436, upload-time = "2026-11-05T09:12:17.447Z" },
-    { url = "https://files.pythonhosted.org/packages/91/23/e0c6e3cd09a0ac809953fea698c816b9f03bf0b35b6820c9553e4f5d85a8/pydantic_core-2.50.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:c81d98e27d9d9261909dcccab1ba5d6ea1c98b0bb9470e368604614fd1d36ddd", size = 2261727, upload-time = "2026-11-05T09:12:19.097Z" },
-    { url = "https://files.pythonhosted.org/packages/f9/00/292a0ed96d5d2d6edb49468ef481336e5b7e54f13435d73b7c912c891c23/pydantic_core-2.50.4-cp312-cp312-manylinux_2_31_riscv64.whl", hash = "sha256:ca83a32b2b41653d89f09a3d22b770bca96da72273bef8f7a68136bdd1e8b823", size = 2262071, upload-time = "2026-11-05T09:12:20.78Z" },
-    { url = "https://files.pythonhosted.org/packages/f8/36/d4690faf8c082eacf7754e52ab6bebe1bc73b167272e28699c00480ee908/pydantic_core-2.50.4-cp312-cp312-musllinux_1_1_aarch64.whl", hash = "sha256:817953730e4a73a09008b010c4a42396cefe799616a22df2ac21d3927b3080cf", size = 2298931, upload-time = "2026-11-05T09:12:22.614Z" },
-    { url = "https://files.pythonhosted.org/packages/21/17/b180af6d17cf6c8e0d3d2661fc501a4a40959744ca4947d6ad0db81b1416/pydantic_core-2.50.4-cp312-cp312-musllinux_1_1_armv7l.whl", hash = "sha256:664e74848c2f5fc27db8505fe24e1ecd3ac669412913bf73d176916f86cc08e2", size = 2474285, upload-time = "2026-11-05T09:12:24.842Z" },
-    { url = "https://files.pythonhosted.org/packages/6e/bb/7e44d4ac6e1292f1859384c688713045bdf5448e0635c49c003d2be3bb6c/pydantic_core-2.50.4-cp312-cp312-musllinux_1_1_x86_64.whl", hash = "sha256:219114f8dcdcbe4720d82ef016b1287ce5a0a67d7c69ca61524eb72e82aac344", size = 2498172, upload-time = "2026-11-05T09:12:26.434Z" },
-    { url = "https://files.pythonhosted.org/packages/d8/84/5101f35294579c4bef7dc32fd4f097d91eedac2e195894266bdabc1e6dfd/pydantic_core-2.50.4-cp312-cp312-win32.whl", hash = "sha256:67f7cc397e1d5556a801d1cba74de0d27d827eb242e6c036c0ca273c745414f1", size = 2119592, upload-time = "2026-11-05T09:12:27.971Z" },
-    { url = "https://files.pythonhosted.org/packages/82/88/d438a8fcf3738e9ff2670f724047ca3893ec899bcd5cdfc077a2aab133c6/pydantic_core-2.50.4-cp312-cp312-win_amd64.whl", hash = "sha256:ea2f61b0bc12f3592288503961b764579dea0658852d96a0b3d823614d808821", size = 2264064, upload-time = "2026-11-05T09:12:29.538Z" },
-    { url = "https://files.pythonhosted.org/packages/77/d4/4a0c73dc3ef9e50b122b8c3527afcded15a44838f1c9668d2d4b72cc09f0/pydantic_core-2.50.4-cp312-cp312-win_arm64.whl", hash = "sha256:32d6dda86383645ec428ea64dfc277036f5cbc60a72238eab28b91a3fdb9a113", size = 2167792, upload-time = "2026-11-05T09:12:31.103Z" },
-    { url = "https://files.pythonhosted.org/packages/1b/21/39f8d97e7ea8e3083606ee9bb1d7f3ec70ded780bb6a872aad76c7eb08b2/pydantic_core-2.50.4-cp313-cp313-macosx_10_12_x86_64.whl", hash = "sha256:0f87ae9db5ba8d8de40dcb93982cf8dd544e6552a80d3345af51941cc2146b80", size = 2232841, upload-time = "2026-11-05T09:12:32.617Z" },
-    { url = "https://files.pythonhosted.org/packages/90/a9/fc89a632331882c4cb91b949003418e6f5085ddcf2c9b875d499682bca91/pydantic_core-2.50.4-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:1239daaf063e62213ca1f34d96663900bd7510c42a786e843fd328af70e46445", size = 2108326, upload-time = "2026-11-05T09:12:34.419Z" },
-    { url = "https://files.pythonhosted.org/packages/5d/6d/4f6d00e9e4ba2a7bfb206ae49cb32a3ea90c4d658e62f8775277d75e8291/pydantic_core-2.50.4-cp313-cp313-manylinux1_i686.manylinux_2_5_i686.whl", hash = "sha256:1afefe44ec042fbabfb4483ea258c04cf75ff4ff328d754f09b321fdaa232aca", size = 2256276, upload-time = "2026-11-05T09:12:36.212Z" },
-    { url = "https://files.pythonhosted.org/packages/b3/b8/936cb0d85a4082e902c7397db0f05c4372eac08372c8bd2d0b43088fcf17/pydantic_core-2.50.4-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:a9ee990bf2cfbd81574c5d4f9f6c9d480a14b5b43d2c4f2ca13f4c6f48089394", size = 2125469, upload-time = "2026-11-05T09:12:37.913Z" },
-    { url = "https://files.pythonhosted.org/packages/66/a1/f3b551ce233dcac73286b8b2ae45c23232a9f41c68663e2dcce4bb2dbcfa/pydantic_core-2.50.4-cp313-cp313-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:ab2822bcdcefb54d1e8ca29f5e3ec3afe160fb794bb3a3a73b09d11ed2671104", size = 2196397, upload-time = "2026-11-05T09:12:39.725Z" },
-    { url = "https://files.pythonhosted.org/packages/3d/93/a8a6e7e20826567a73e6f52416667698aa3de704804d7a49d25272246af4/pydantic_core-2.50.4-cp313-cp313-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:0001d6920e3a5d92758cda460d6dc9f918a78ad6d5d092f1c8b5395e6b775356", size = 2380442, upload-time = "2026-11-05T09:12:41.196Z" },
-    { url = "https://files.pythonhosted.org/packages/aa/ba/921d90c9d8ddfa653a35a92f2bbdcd650a9493f5c43f39cdfe4c56659cfa/pydantic_core-2.50.4-cp313-cp313-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:ad92d255a165cde5f9882ff69699eaf5495e0a1f32e97566bbbb80f11e46781f", size = 2457747, upload-time = "2026-11-05T09:12:42.723Z" },
-    { url = "https://files.pythonhosted.org/packages/2b/c0/1c8f2c8f1b03d3fe2fdd7962df8f5a744fe48c90b4c49615e4eb77d04141/pydantic_core-2.50.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:fb2bb5b557080da398b866408117d98fe9731a12334afd0cdff221b458cdc5dc", size = 2260946, upload-time = "2026-11-05T09:12:44.185Z" },
-    { url = "https://files.pythonhosted.org/packages/07/ab/5b78a78f0c0f11c8b54fac214ed49cbb4795c34881aa5e5a15715917936f/pydantic_core-2.50.4-cp313-cp313-manylinux_2_31_riscv64.whl", hash = "sha256:92f8f63df729061bb14558ed740e7a222f6e2aa6c2e6a5bcfb4e706676562049", size = 2261921, upload-time = "2026-11-05T09:12:45.706Z" },
-    { url = "https://files.pythonhosted.org/packages/b3/e8/dd5d154cf3401f836d8754fdc1b82ecadd37944e4355d855e5b54c7d8ae5/pydantic_core-2.50.4-cp313-cp313-musllinux_1_1_aarch64.whl", hash = "sha256:2a60ec2a57ac3ef3767e526e9bf706ec75aa3d79c4ea134d9d4fcf7c62a297a7", size = 2298475, upload-time = "2026-11-05T09:12:47.183Z" },
-    { url = "https://files.pythonhosted.org/packages/b7/49/af059d9c4483cba168b17e5f84f1090a3e4547a02fc7698ebc231d48298a/pydantic_core-2.50.4-cp313-cp313-musllinux_1_1_armv7l.whl", hash = "sha256:a2f8716344bbbd10443391be0b1f2003b34949e3c4e6883005c2bc498ab6b64b", size = 2473226, upload-time = "2026-11-05T09:12:48.785Z" },
-    { url = "https://files.pythonhosted.org/packages/71/ba/4e8cc3064e8bc2ea272cf80dfc57fa4e455f6835c1def21609a9b4f94135/pydantic_core-2.50.4-cp313-cp313-musllinux_1_1_x86_64.whl", hash = "sha256:b300a30304c4c6aeab03ed06809819d9eceacdd58441d3c7dffe41edfd006091", size = 2498764, upload-time = "2026-11-05T09:12:50.316Z" },
-    { url = "https://files.pythonhosted.org/packages/bf/96/0878499cfa88eb0b07762b488d3cc1b64cb156a4905db99a0d12096b2e17/pydantic_core-2.50.4-cp313-cp313-win32.whl", hash = "sha256:ef8a9ddb2e2a4eae4abb72dc0710eca6c2726779b0664bd10c3ce9fcfaed8c4e", size = 2119158, upload-time = "2026-11-05T09:12:51.834Z" },
-    { url = "https://files.pythonhosted.org/packages/e7/e0/95b651213e79ffe0cbee855590bf5cfdf8e3a0d90a7fc73a080e63f7cc38/pydantic_core-2.50.4-cp313-cp313-win_amd64.whl", hash = "sha256:4c29b8f2d6417069bb1f257e6b9113f5d64dc2f554cc200ea90b4fe2c5cdb733", size = 2262887, upload-time = "2026-11-05T09:12:53.282Z" },
-    { url = "https://files.pythonhosted.org/packages/08/d3/c3801dc75844a0b13d000bd575bf1b3b3a8aca9f63d19e1809f69c9c5121/pydantic_core-2.50.4-cp313-cp313-win_arm64.whl", hash = "sha256:a0c5210d038418a115e7cf8706bfa611bd14add2f5787274dba45aadca3155e0", size = 2167878, upload-time = "2026-11-05T09:12:54.677Z" },
-    { url = "https://files.pythonhosted.org/packages/9a/18/2f6a25e9104d5af713d16671711927601da1f0db74e785be67bd590385c9/pydantic_core-2.50.4-graalpy312-graalpy250_312_native-macosx_10_12_x86_64.whl", hash = "sha256:c04e9d920e2674f54651fd260a15c5d2843526c73d5242ee4311325ddc9573b3", size = 2212591, upload-time = "2026-11-05T09:14:56.262Z" },
-    { url = "https://files.pythonhosted.org/packages/4c/1b/ba8b721af10a7659e7fbbef320ff8eb55462557a72607858af5a9bd22cb1/pydantic_core-2.50.4-graalpy312-graalpy250_312_native-macosx_11_0_arm64.whl", hash = "sha256:5bc1811ef2b4d4ba63e8e452f6e332b6374bd1d2cbbfdf66826c8cb1f71dd10d", size = 2048167, upload-time = "2026-11-05T09:14:57.681Z" },
-    { url = "https://files.pythonhosted.org/packages/48/42/3f8638e7d90bdd9a7c7f3e5084723af59e7f43f15a292e242d35624073ce/pydantic_core-2.50.4-graalpy312-graalpy250_312_native-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:0b059a7968b1911be5a2d9a8234827ab0bef9d1e465d4b42da525894143550e8", size = 2119548, upload-time = "2026-11-05T09:14:59.317Z" },
-    { url = "https://files.pythonhosted.org/packages/e0/8d/4bfbacaf191f7939893d165e18eb301731fa3366c59a6e57336c4f168fbd/pydantic_core-2.50.4-graalpy312-graalpy250_312_native-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:bee28aab5a580eec673f7b68dfa8dece3dd37bd207ef8d22fafe23a8e9837296", size = 2279952, upload-time = "2026-11-05T09:15:00.907Z" },
-    { url = "https://files.pythonhosted.org/packages/9e/3a/d405a50e02ea81cd95e93fc97f43d351eeaa1707c28aa6fb58a9f1c1efa9/pydantic_core-2.50.4-graalpy313-graalpy253_313_native-macosx_11_0_arm64.whl", hash = "sha256:71e03d2ea1a221d020cfc5b6cc8bbbedef23a06704c70fcf4d0afb42965b22d1", size = 2049324, upload-time = "2026-11-05T09:15:02.379Z" },
-    { url = "https://files.pythonhosted.org/packages/8f/3b/03e7992115e17cae4131ecd71aadb8fd5e4a04cc2aead72c3c27e9b453d1/pydantic_core-2.50.4-graalpy313-graalpy253_313_native-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:09450778e3ab58d3f565899fcfbf6c82926e31af29e28e799d1d50941316e0cb", size = 2119802, upload-time = "2026-11-05T09:15:03.901Z" },
-    { url = "https://files.pythonhosted.org/packages/e3/d5/b76fc647e473377ca6e693c21549ee3a4a7677e4962c28ae4659337c5114/pydantic_core-2.50.4-graalpy313-graalpy253_313_native-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:4eb15be588407148ef5937dc8d9256a71f6b115e6cddadb7aa20b6ee384680dc", size = 2280639, upload-time = "2026-11-05T09:15:05.374Z" },
-    { url = "https://files.pythonhosted.org/packages/d8/18/3ca5b3b8ce7a540305e6856d013e9c6b9c0fef93258fef6038db0beb233a/pydantic_core-2.50.4-pp311-pypy311_pp73-macosx_10_12_x86_64.whl", hash = "sha256:39f489ce31272073e6e146f6781690f9c1ee8c126836e6403361ef91154d89fe", size = 2166960, upload-time = "2026-11-05T09:15:06.902Z" },
-    { url = "https://files.pythonhosted.org/packages/a3/60/65d725001bffcde0170f6d37ae8bccce715e5311122eb6127f698115957e/pydantic_core-2.50.4-pp311-pypy311_pp73-macosx_11_0_arm64.whl", hash = "sha256:5b26e5f1793b96cdc60242bf38da86ff24a27a708aa396214cac9b534bf571c7", size = 2085636, upload-time = "2026-11-05T09:15:08.395Z" },
-    { url = "https://files.pythonhosted.org/packages/ac/12/934cf1d44a3fee3c47231d4690dddee19264150c3aa59a3ddf66fa43454d/pydantic_core-2.50.4-pp311-pypy311_pp73-manylinux1_i686.manylinux_2_5_i686.whl", hash = "sha256:7210398a1607ad607dc73196e575b3148b00a333cbb602ddbe1b60ba54554f43", size = 2284621, upload-time = "2026-11-05T09:15:09.82Z" },
-    { url = "https://files.pythonhosted.org/packages/c4/91/52248eee98d76f8d9239166d24928f805292df16729109f4f189cdb59be4/pydantic_core-2.50.4-pp311-pypy311_pp73-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:2f42584e5785385f681163a42506cab0d51295e17599a648396c52a7046c1372", size = 2277673, upload-time = "2026-11-05T09:15:11.236Z" },
-    { url = "https://files.pythonhosted.org/packages/9f/89/900a7970ef19843aa79522a95b461e9c365b7fedd7ee80ef28a84dae9a41/pydantic_core-2.50.4-pp311-pypy311_pp73-musllinux_1_1_aarch64.whl", hash = "sha256:2039e323acee9abfec1fb5f661776e8965fe5928f3b7f8431900a774cba5c317", size = 2297354, upload-time = "2026-11-05T09:15:12.798Z" },
-    { url = "https://files.pythonhosted.org/packages/de/ec/053d829437f70070cdd7116a0257cc0da651103328ff1e9e82954c45efd6/pydantic_core-2.50.4-pp311-pypy311_pp73-musllinux_1_1_armv7l.whl", hash = "sha256:71ade6d2e445839350d589ff99bbddfde16f3f32db28da5c894a09f99c8b2a03", size = 2469913, upload-time = "2026-11-05T09:15:14.319Z" },
-    { url = "https://files.pythonhosted.org/packages/80/af/207c821cb0813e16d630660e0073491e3ab07370efaa6fa0b8b10fffb7b6/pydantic_core-2.50.4-pp311-pypy311_pp73-musllinux_1_1_x86_64.whl", hash = "sha256:d7d406709ae924cf0b08b8282ca2f0e1c90526911d93bc040557cbc83b74c55f", size = 2503746, upload-time = "2026-11-05T09:15:15.736Z" },
-    { url = "https://files.pythonhosted.org/packages/e7/ca/8a053f24e22d8150349cabaecb2f35c89dcf07fbaadb5e48295184dd0e5b/pydantic_core-2.50.4-pp311-pypy311_pp73-win_amd64.whl", hash = "sha256:7472c39480ccc11dda69a196d1b7c7a6b48eb6594b77f05d945599d3e47f731c", size = 2333540, upload-time = "2026-11-05T09:15:17.883Z" },
-    { url = "https://files.pythonhosted.org/packages/ac/9d/41b374c62cdb87f84081e2ef2963a115eacc6284a26dbc96bb83568e83ec/pydantic_core-2.50.4-pp311-pypy311_pp80-macosx_10_12_x86_64.whl", hash = "sha256:b67d38e8bb0ade7e6e84575e4bb153fab35b122458077273aeb08fdf12be9d2c", size = 2166962, upload-time = "2026-11-05T09:15:20.276Z" },
-    { url = "https://files.pythonhosted.org/packages/9a/4f/51ef440ee346d4388a2c4a3ac4b271fcc7b1d3ff68be8da2ed2be4d488b0/pydantic_core-2.50.4-pp311-pypy311_pp80-macosx_11_0_arm64.whl", hash = "sha256:4eda7e3fdef382b7d4492745988a5baaf6953923a337f8b9dde5f76fa8afde20", size = 2085634, upload-time = "2026-11-05T09:15:21.953Z" },
-    { url = "https://files.pythonhosted.org/packages/4b/5f/c9ed62b96beb9050db221d29e81856b6e28f277db601f8b0c3a08f8cf913/pydantic_core-2.50.4-pp311-pypy311_pp80-manylinux_2_28_x86_64.whl", hash = "sha256:474f7e598c7902165662a5d5160d3fce31037890a2975a9871ebf7c05862300b", size = 2277804, upload-time = "2026-11-05T09:15:23.836Z" },
-    { url = "https://files.pythonhosted.org/packages/63/bd/b912a5e251ef10ed7be5e543a2bfbeebb0c79bf6302bee786f8dc3bf4341/pydantic_core-2.50.4-pp311-pypy311_pp80-win_amd64.whl", hash = "sha256:3e0b395648c6cb871bceb2906907f255dc876ec425f2d5b024e129985cea8519", size = 2333539, upload-time = "2026-11-05T09:15:25.354Z" },
+    { name = "email-validator" },
 ]
 
 [[package]]
 name = "pydantic-core"
 version = "2.50.5"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.13' and platform_machine == 's390x' and sys_platform == 'darwin'",
-    "python_full_version >= '3.13' and platform_machine == 's390x' and sys_platform == 'win32'",
-    "python_full_version >= '3.13' and platform_machine == 's390x' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.13' and platform_machine == 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version >= '3.13' and platform_machine != 's390x' and sys_platform == 'darwin'",
-    "python_full_version >= '3.13' and platform_machine != 's390x' and sys_platform == 'win32'",
-    "python_full_version >= '3.13' and platform_machine != 's390x' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.13' and platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version == '3.12.*' and platform_machine == 's390x' and sys_platform == 'darwin'",
-    "python_full_version == '3.12.*' and platform_machine == 's390x' and sys_platform == 'win32'",
-    "python_full_version == '3.12.*' and platform_machine == 's390x' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and platform_machine == 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version == '3.12.*' and platform_machine != 's390x' and sys_platform == 'darwin'",
-    "python_full_version == '3.12.*' and platform_machine != 's390x' and sys_platform == 'win32'",
-    "python_full_version == '3.12.*' and platform_machine != 's390x' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'darwin'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and platform_machine == 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'darwin'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and platform_machine != 's390x' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
 dependencies = [
-    { name = "typing-extensions", marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/fb/63/0ceb815a7762576027ce388544c573d440574f95afb1302a2496b96db548/pydantic_core-2.50.5.tar.gz", hash = "sha256:1e740886083ff95530d694e6a3f09ed914bcf92a496d16acd307c6c3484fc36d", size = 523285, upload-time = "2026-11-19T12:56:38.067Z" }
 wheels = [
@@ -7128,8 +6943,7 @@ name = "pydantic-extra-types"
 version = "2.11.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/fd/35/2fee58b1316a73e025728583d3b1447218a97e621933fc776fb8c0f2ebdd/pydantic_extra_types-2.11.0.tar.gz", hash = "sha256:4e9991959d045b75feb775683437a97991d02c138e00b59176571db9ce634f0e", size = 157226, upload-time = "2025-12-31T16:18:27.944Z" }
@@ -7147,8 +6961,7 @@ name = "pydantic-settings"
 version = "2.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "python-dotenv" },
     { name = "typing-inspection" },
 ]
@@ -10171,6 +9984,21 @@ wheels = [
 ]
 
 [[package]]
+name = "python-pptx"
+version = "1.0.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "lxml" },
+    { name = "pillow" },
+    { name = "typing-extensions" },
+    { name = "xlsxwriter" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/52/a9/0c0db8d37b2b8a645666f7fd8accea4c6224e013c42b1d5c17c93590cd06/python_pptx-1.0.2.tar.gz", hash = "sha256:479a8af0eaf0f0d76b6f00b0887732874ad2e3188230315290cd1f9dd9cc7095", size = 10109297, upload-time = "2024-08-07T17:33:37.772Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d9/4f/00be2196329ebbff56ce564aa94efb0fbc828d00de250b1980de1a34ab49/python_pptx-1.0.2-py3-none-any.whl", hash = "sha256:160838e0b8565a8b1f67947675886e9fea18aa5e795db7ae531606d68e785cba", size = 472788, upload-time = "2024-08-07T17:33:28.192Z" },
+]
+
+[[package]]
 name = "python-telegram-bot"
 version = "22.8"
 source = { registry = "https://pypi.org/simple" }
@@ -10187,7 +10015,7 @@ name = "python-xlib"
 version = "0.33"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "six", marker = "sys_platform != 'darwin' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "six", marker = "(sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'emscripten' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/86/f5/8c0653e5bb54e0cbdfe27bf32d41f27bc4e12faa8742778c17f2a71be2c0/python-xlib-0.33.tar.gz", hash = "sha256:55af7906a2c75ce6cb280a584776080602444f75815a7aff4d287bb2d7018b32", size = 269068, upload-time = "2022-12-25T18:53:00.824Z" }
 wheels = [
@@ -11213,8 +11041,7 @@ dependencies = [
     { name = "numpy" },
     { name = "packaging" },
     { name = "preshed" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "requests" },
     { name = "setuptools" },
     { name = "spacy-legacy" },
@@ -11431,7 +11258,7 @@ name = "tflite-runtime"
 version = "2.14.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", marker = "sys_platform != 'darwin' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "numpy", marker = "(sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'emscripten' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8f/a6/02d68cb62cd221589a0ff055073251d883936237c9c990e34a1d7cecd06f/tflite_runtime-2.14.0-cp311-cp311-manylinux2014_x86_64.whl", hash = "sha256:195ab752e7e57329a68e54dd3dd5439fad888b9bff1be0f0dc042a3237a90e4d", size = 2414486, upload-time = "2023-10-03T21:15:44.331Z" },
@@ -11452,8 +11279,7 @@ dependencies = [
     { name = "numpy" },
     { name = "packaging" },
     { name = "preshed" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "setuptools" },
     { name = "srsly" },
     { name = "wasabi" },
@@ -11598,10 +11424,10 @@ name = "tokenspeed-mla"
 version = "0.2.15"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "apache-tvm-ffi" },
-    { name = "nvidia-cutlass-dsl" },
-    { name = "tokenspeed-triton" },
-    { name = "torch" },
+    { name = "apache-tvm-ffi", marker = "(sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'emscripten' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "nvidia-cutlass-dsl", marker = "(sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'emscripten' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "tokenspeed-triton", marker = "(sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'emscripten' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
+    { name = "torch", marker = "(sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32') or (sys_platform == 'darwin' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'emscripten' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform == 'win32' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/14/56/495ed0feea7c332e02bbf23fa565aee3a176fe463c81ff7cc85afc01817e/tokenspeed_mla-0.2.15-py3-none-any.whl", hash = "sha256:7b4d8bfe92e1ad984e94db262671ef33ce2ecfe0a44f79c5ea1c2816d8397a1f", size = 151477, upload-time = "2026-09-28T19:49:06.103Z" },
@@ -11626,7 +11452,7 @@ dependencies = [
     { name = "jinja2", marker = "python_full_version >= '3.12'" },
     { name = "json-repair", marker = "python_full_version >= '3.12'" },
     { name = "litellm", version = "1.108.33", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pydantic", marker = "python_full_version >= '3.12'" },
     { name = "python-dotenv", marker = "python_full_version >= '3.12'" },
     { name = "tiktoken", marker = "python_full_version >= '3.12'" },
     { name = "tqdm", marker = "python_full_version >= '3.12'" },
@@ -12015,7 +11841,7 @@ name = "uiautomation"
 version = "2.0.29"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "comtypes" },
+    { name = "comtypes", marker = "sys_platform == 'win32' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/bc/23/8238b5cb73e54c3618ce4d443c1830a2749264a0d61a9b61637096b8dc7a/uiautomation-2.0.29.tar.gz", hash = "sha256:3c169112043ce21065aead1d79c3baebdafc9cf03bd24ded02b2db11d423d88d", size = 203970, upload-time = "2025-08-05T05:14:41.194Z" }
 wheels = [
@@ -12265,8 +12091,7 @@ dependencies = [
     { name = "psutil" },
     { name = "py-cpuinfo" },
     { name = "pybase64" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "pynvvideocodec" },
     { name = "python-json-logger", version = "4.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "python-json-logger", version = "4.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
@@ -12315,8 +12140,7 @@ dependencies = [
     { name = "platformdirs" },
     { name = "protobuf", version = "6.33.5", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 's390x' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
     { name = "protobuf", version = "7.36.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 's390x' or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "pyyaml" },
     { name = "requests" },
     { name = "typing-extensions" },
@@ -12485,8 +12309,7 @@ dependencies = [
     { name = "confection" },
     { name = "httpx" },
     { name = "packaging" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "smart-open" },
     { name = "srsly" },
     { name = "typer" },
@@ -12652,8 +12475,7 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "apache-tvm-ffi" },
     { name = "numpy" },
-    { name = "pydantic", version = "2.14.3", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and extra == 'extra-10-openjarvis-openhands') or (extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
-    { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' or extra == 'extra-10-openjarvis-inference-litellm' or extra != 'extra-10-openjarvis-openhands'" },
+    { name = "pydantic" },
     { name = "torch" },
     { name = "transformers" },
     { name = "triton", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine != 'x86_64' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands') or (sys_platform != 'linux' and extra == 'extra-10-openjarvis-inference-litellm' and extra == 'extra-10-openjarvis-openhands')" },
@@ -12678,6 +12500,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/71/be/bf1904b293fb3245347ea672b4c24d3320600fc3935f9e6bb840fa75681c/xgrammar-0.2.8-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:5d24c79b88b3a6aba20d76d15119892f326f7fec85882946d6666b482cf45de4", size = 1311293, upload-time = "2026-09-24T18:34:46.741Z" },
     { url = "https://files.pythonhosted.org/packages/87/7a/d473f74ce72f8684857a986e8e60224e27acc96e89ff8599a30bd28b45a8/xgrammar-0.2.8-cp313-cp313-win_amd64.whl", hash = "sha256:08c80f20e18402397c11af6cee3c965da41f5116fa033115297bcbdaa877e07a", size = 1115212, upload-time = "2026-09-24T18:34:48.468Z" },
     { url = "https://files.pythonhosted.org/packages/eb/1e/613162d4cc6eda909d824b3591026151f93c4275ea7c836eb24dbd7bbd68/xgrammar-0.2.8-cp313-cp313-win_arm64.whl", hash = "sha256:ec85db49c8a48f2ee9dd8abb10eb09ee1f22d60b79348aefc5f23824e87791f0", size = 1084228, upload-time = "2026-09-24T18:34:50.205Z" },
+]
+
+[[package]]
+name = "xlsxwriter"
+version = "3.3.7"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/1b/46/2ab9447c2a7487fff33d8cf004108b64e65dc6c450317f565df672c3eb6a/xlsxwriter-3.3.7.tar.gz", hash = "sha256:2ccfa028fba09a864806f78894f3b225fe8691cf7cdad01c377fbefffafab97e", size = 242339, upload-time = "2026-12-19T00:03:03.309Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ec/ae/fff452ce6310e87e8b94ea9b941123320b0b1567367466afab7c9ef8d60c/xlsxwriter-3.3.7-py3-none-any.whl", hash = "sha256:84de3a3305e003b4d5a8dfaa48af9b62dc0f3c8a216bda967d032e9e6ec738ae", size = 194569, upload-time = "2026-12-19T00:03:02.077Z" },
 ]
 
 [[package]]

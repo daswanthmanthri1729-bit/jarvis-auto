@@ -46,6 +46,8 @@ dependencies = [
     "python-telegram-bot>=22.8",
     "rich>=13",
     "pygments>=2.20.0",
+    # Presentations by voice (slides_tools).
+    "python-pptx>=1.0.2",
     "requests>=2.33.0",
     "urllib3>=2.8.0",
     "tomlkit>=0.12",

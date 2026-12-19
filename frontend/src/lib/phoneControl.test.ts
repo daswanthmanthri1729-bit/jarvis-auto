@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { needsYes, parseStep, PHONE_TASK, stepMessages, type Screen } from './phoneControl';
 
 const screen: Screen = {
-  app: 'com.shop',
+  app: 'com.video',
   items: [
     { n: 1, kind: 'button', label: 'Search' },
     { n: 2, kind: 'button', label: 'Place order' },
@@ -14,6 +14,11 @@ describe('phone control', () => {
   it('asks before risky taps only', () => {
     expect(needsYes({ do: 'tap', n: 1 }, screen)).toBeNull();
     expect(needsYes({ do: 'tap', n: 2 }, screen)).toContain('Place order');
+    const dialog: Screen = { app: 'com.video', items: [{ n: 1, kind: 'button', label: 'OK' }, { n: 2, kind: 'button', label: '' }] };
+    expect(needsYes({ do: 'tap', n: 1 }, dialog)).toContain('OK');
+    expect(needsYes({ do: 'tap', n: 2 }, dialog)).toContain('unlabelled');
+    const bank: Screen = { app: 'com.phonepe.app', items: [{ n: 1, kind: 'button', label: 'History' }] };
+    expect(needsYes({ do: 'tap', n: 1 }, bank)).toContain('History');
   });
 
   it('reads one known action out of the brain answer', () => {

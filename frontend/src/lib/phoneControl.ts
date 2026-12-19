@@ -23,8 +23,12 @@ export type Step = {
 };
 
 export const MAX_STEPS = 15;
+// Words of an action that acts in the world, and the generic "go ahead" buttons a page
+// can steer the brain toward (the label comes from the screen, so it proves nothing).
 const RISKY =
-  /\b(send|pay|payment|buy|purchase|order|checkout|place order|delete|remove|uninstall|install|transfer|confirm|submit|post|publish|share|call|subscribe|accept|allow|sign out|log ?out|reset|erase|book)\b/i;
+  /\b(send|pay|payment|buy|purchase|order|checkout|delete|remove|uninstall|install|update|transfer|confirm|submit|post|publish|share|call|subscribe|accept|allow|grant|enable|agree|sign out|log ?out|reset|erase|book|ok|okay|yes|continue|proceed|complete|done|finish|got it)\b/i;
+// Apps where any tap can move money or speak for the owner: every tap there asks.
+const SENSITIVE_APP = /pay|bank|wallet|upi|phonepe|paytm|paisa|money|finance|whatsapp|messag|mms|sms|mail|telegram|signal|shop|amazon|flipkart|settings/i;
 
 /** "Open X and do Y", "on my phone ...": should the phone's own hands handle it? */
 export const PHONE_TASK =
@@ -47,7 +51,8 @@ export const openControlSettings = () => control('settings').catch(() => undefin
 export function needsYes(step: Step, screen: Screen): string | null {
   if (step.do === 'tap') {
     const label = screen.items.find((i) => i.n === step.n)?.label ?? '';
-    if (RISKY.test(label)) return `Should I tap "${label}"? Say yes, or no.`;
+    if (!label) return 'Should I tap an unlabelled button here? Say yes, or no.';
+    if (RISKY.test(label) || SENSITIVE_APP.test(screen.app)) return `Should I tap "${label}"? Say yes, or no.`;
   }
   return null;
 }
