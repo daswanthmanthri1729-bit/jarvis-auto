@@ -327,3 +327,42 @@ Ultron calls and messages from your laptop through apps you already have. Each o
 Ultron only presses Send when WhatsApp or Phone Link is the window in front. If something else is, it leaves the message typed in and tells you to press Send.
 
 **New messages:** once the Ultron Android app is installed with notification access, it tells the laptop when a WhatsApp, SMS or missed call comes in, and Ultron says *"Sir, a WhatsApp message from Mom."* It says who it's from, never the message itself. Windows doesn't let Ultron read other apps' notifications, so this needs the phone app.
+
+## 14. Startup mode: the team as a founding team
+
+Four more team members work like a small startup team. Each one uses ready-made skills from licensed repos:
+
+| Member | What it does | Skills from |
+|---|---|---|
+| Product Manager | problem, users, MVP spec, roadmap | write-spec, product-discovery, sprint-planning and more |
+| Designer | screens, user flow, landing page draft | ux-copy, landing-page-generator, design-critique and more |
+| Growth and Sales Lead | first customers, channels, 30-day launch plan, outreach drafts | marketing-plan, launch, cold-email and more |
+| CFO | costs, pricing check, break-even, 12-month forecast | cfo-advisor, saas-metrics-coach, forecast and more |
+
+The skills come from [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) (Apache-2.0), [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills) (MIT) and [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT). `Setup Ultron.cmd` adds them from `configs\startup-skills.toml`. If a skill is not installed, the member works without it.
+
+**Start a startup.** Say *"Ultron, start a startup: an app that plans meals from what's in my fridge"*, or in a terminal:
+
+```
+uv run ultron startup "An app that plans meals from what is in my fridge"
+```
+
+The team works through a task board in this order, and each member reads the work before it:
+1. Market research
+2. Product spec
+3. Design
+4. Launch plan
+5. Money
+6. Pitch
+
+Ultron tells you as each step is done. The reports are saved in `%USERPROFILE%\.openjarvis\startup\<date>_<idea>\`.
+
+**What the team does not do.** The team only researches and writes. It never sends messages, publishes, signs up or spends money. Those are your steps on the same board:
+- build the MVP;
+- publish the landing page;
+- send the outreach;
+- talk to 10 possible customers.
+
+To build the MVP, ask the Software Engineer. It asks for your yes first.
+
+**Standup.** Say *"how's the startup going?"* (or run `ultron startup --status`). Ultron also gives the standup every morning after the morning brief, and sends it to Telegram. When you finish one of your own steps, tell Ultron, for example *"the startup: I published the landing page"*, or run `ultron startup --done "published the landing page"`.

@@ -1,0 +1,20 @@
+
+# Startup-team skills: product, design, marketing, sales, finance, operations, support, legal.
+# Setup Ultron.cmd appends this to %USERPROFILE%\.openjarvis\config.toml once.
+# Anthropic's knowledge-work plugins (Apache-2.0): the business plugins' skills only.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/anthropics/knowledge-work-plugins"
+filter = { category = ["product-management/skills", "design/skills", "marketing/skills", "sales/skills", "finance/skills", "operations/skills", "customer-support/skills", "legal/skills"] }
+
+# Alireza Rezvani's skills (MIT): CEO/CTO advisors, product team, growth, finance, project management
+[[skills.sources]]
+source = "github"
+url = "https://github.com/alirezarezvani/claude-skills"
+filter = { category = ["c-level-advisor/skills", "product-team/skills", "business-growth/skills", "finance/skills", "project-management/skills"] }
+
+# Corey Haines' marketing skills (MIT): SEO, launches, pricing, copy, onboarding, growth loops
+[[skills.sources]]
+source = "github"
+url = "https://github.com/coreyhaines31/marketingskills"
+filter = { category = ["skills"] }

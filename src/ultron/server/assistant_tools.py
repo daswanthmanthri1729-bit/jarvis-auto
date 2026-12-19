@@ -377,6 +377,12 @@ def _scheduler() -> None:
                 text = ultron_brain.persona(text)
                 push_event("brief", text)
                 _telegram(f"☀️ {text}")
+                from ultron.agents import startup
+
+                if startup.current() is not None:  # the daily startup standup
+                    stand = startup.standup()
+                    push_event("startup", stand)
+                    _telegram(f"🚀 {stand}")
         except Exception:
             logger.warning("Ultron scheduler error", exc_info=True)
         time.sleep(15)

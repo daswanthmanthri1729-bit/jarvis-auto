@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from ultron.agents import team
+from ultron.agents import startup, team
 from ultron.core.paths import get_config_dir
 from ultron.server import assistant_tools as at
 
@@ -44,7 +44,19 @@ TOOLS = [
             },
         },
         ["goal"],
-    )
+    ),
+    at._fn(
+        "startup",
+        "Startup mode: the team works on a startup idea like a founding team (research, product "
+        "spec, design, launch plan, money, pitch) on a task board. start: begin a new startup with "
+        "the idea. status: the standup, how the startup is going. done: the user finished one of "
+        "their own steps (built the MVP, published, sent outreach, talked to customers).",
+        {
+            "action": {"type": "string", "enum": ["start", "status", "done"]},
+            "idea": {"type": "string", "description": "For start: the idea in the user's words."},
+        },
+        ["action"],
+    ),
 ]
 NAMES = {t["function"]["name"] for t in TOOLS}
 
@@ -104,7 +116,57 @@ def _work(goal: str, member: str, approved: str | None) -> None:
     at._telegram(text)
 
 
+def _startup_work(board: dict) -> None:
+    try:
+        engine, model, config = team.resolve_engine()
+        ask = _approver(None)  # members that need a yes don't run from here
+        startup.run_team(
+            board,
+            lambda member, prompt: team.run_agent(member, prompt, engine=engine, model=model, config=config, ask=ask),
+            lambda t: at.push_event("startup", f"{t['title']} is done."),
+        )
+        spoken = startup.standup(board)
+    except Exception as exc:  # report it; never crash the server thread
+        logger.warning("Startup job failed: %s", exc)
+        spoken = f"The startup team couldn't finish: {exc}"
+    finally:
+        _JOB.release()
+    at.push_event("startup", spoken)
+    at._telegram(f"{spoken}\n\nReports: {board['folder']}")
+
+
+def _startup(args: dict[str, Any], said: str) -> str:
+    action = str(args.get("action") or "status")
+    if action == "status":
+        return startup.standup()
+    board = startup.load()
+    if action == "done":
+        if board is None:
+            return startup.standup()
+        step = startup.tick(board, said)
+        return f"Ticked off: {step['title'].split(':')[0]}. " + startup.standup(board) if step else (
+            "Which of your steps did you finish? " + startup.standup(board)
+        )
+    idea = str(args.get("idea") or "").strip()
+    if not idea:
+        return "What's the startup idea?"
+    if not _JOB.acquire(blocking=False):
+        return "The team is still on the last job. I'll tell you when it's done."
+    try:
+        board = startup.start(idea)
+    except Exception:
+        _JOB.release()
+        raise
+    threading.Thread(target=_startup_work, args=(board,), daemon=True, name="startup-job").start()
+    return (
+        "Startup started. The team does research, the product spec, design, the launch plan, "
+        "the money and the pitch, in that order. I'll tell you as each one is done."
+    )
+
+
 def run(name: str, args: dict[str, Any], said: str) -> Any:
+    if name == "startup":
+        return _startup(args, said)
     goal = str(args.get("goal") or "").strip()
     if not goal:
         return "What should the team work on?"

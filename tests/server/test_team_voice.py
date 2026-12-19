@@ -126,3 +126,22 @@ def test_brain_runs_the_held_team_action_only_on_yes(monkeypatch):
     assert not calls
     assert ultron_brain._approved("c1", draft, "yes") == "started"
     assert calls == [("ask_team", {"goal": "add a cube", "member": "blender_engineer"})]
+
+
+def test_voice_startup_runs_the_board_and_gives_the_standup(voice, monkeypatch):
+    events, sent, home = voice
+    from ultron.agents import startup
+
+    monkeypatch.setattr(startup, "get_config_dir", lambda: home)
+    monkeypatch.setattr(team_voice.team, "run_agent", lambda member, prompt, **kw: f"{member} report")
+    assert "no startup yet" in team_voice.run("startup", {"action": "status"}, "how's the startup")
+    assert "What's the startup idea" in team_voice.run("startup", {"action": "start"}, "start a startup")
+    said = team_voice.run("startup", {"action": "start", "idea": "Fridge meal plans"}, "start a startup")
+    assert "Startup started" in said
+    end = time.time() + 20
+    while not any("standup" in t for _, t in events) and time.time() < end:
+        time.sleep(0.05)
+    assert [k for k, _ in events] == ["startup"] * (len(startup.PLAYBOOK) + 1)
+    assert "Your next step: Build the MVP" in events[-1][1] and sent
+    done = team_voice.run("startup", {"action": "done"}, "I published the landing page")
+    assert done.startswith("Ticked off: Publish the landing page")

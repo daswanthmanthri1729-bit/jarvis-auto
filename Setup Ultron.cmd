@@ -27,6 +27,7 @@ findstr /c:"claude-trading-skills" "%OJ%\config.toml" >nul 2>&1 || type "configs
 findstr /c:"blender-ai-plugin" "%OJ%\config.toml" >nul 2>&1 || type "configs\blender-skills.toml" >> "%OJ%\config.toml"
 findstr /c:"EL4CTEO/blender-skills" "%OJ%\config.toml" >nul 2>&1 || type "configs\blender-skills-2.toml" >> "%OJ%\config.toml"
 findstr /c:"obra/superpowers" "%OJ%\config.toml" >nul 2>&1 || type "configs\agent-skills.toml" >> "%OJ%\config.toml"
+findstr /c:"knowledge-work-plugins" "%OJ%\config.toml" >nul 2>&1 || type "configs\startup-skills.toml" >> "%OJ%\config.toml"
 rem MCP servers (Blender, Composio, n8n) go in mcp-servers.json; Ultron reads it when config.toml names none.
 uv run python configs\merge_mcp.py || echo Could not add MCP servers. Run "uv run python configs\merge_mcp.py" later.
 uv run ultron skill sync || echo Skill import failed. Run "uv run ultron skill sync" later.

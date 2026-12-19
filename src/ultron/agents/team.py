@@ -80,6 +80,24 @@ def _build_tools(names: List[str], engine: Any, model: str, config: Any) -> tupl
     return tools, clients
 
 
+def _skill_tools(wanted: List[str], tools: list, config: Any) -> list:
+    """The installed skills a template names, as tools. Missing skills are skipped."""
+    if not wanted or config is None or not getattr(config.skills, "enabled", True):
+        return []
+    from pathlib import Path
+
+    from ultron.core.events import EventBus
+    from ultron.skills.manager import SkillManager
+    from ultron.tools._stubs import ToolExecutor
+
+    bus = EventBus()
+    manager = SkillManager(bus)
+    manager.discover(paths=[Path(config.skills.skills_dir).expanduser()])
+    executor = ToolExecutor(tools, bus, interactive=False)
+    names = {f"skill_{w}" for w in wanted}
+    return [t for t in manager.get_skill_tools(tool_executor=executor) if t.spec.name in names]
+
+
 def run_agent(
     agent_id: str,
     task: str,
@@ -115,6 +133,10 @@ def run_agent(
 
         names = [n for n in tpl.get("tools", []) if n != "delegate" or agent_id == CHIEF]
         tools, clients = _build_tools(names, engine, model, config)
+        try:
+            tools += _skill_tools(list(tpl.get("skills", [])), tools, config)
+        except Exception as exc:  # skills are extra help; the member still works without them
+            logger.warning("Skills for %s not loaded: %s", agent_id, exc)
         if agent_id == CHIEF:
             for t in tools:
                 if getattr(t, "tool_id", "") == "delegate":

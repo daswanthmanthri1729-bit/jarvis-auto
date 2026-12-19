@@ -101,7 +101,7 @@ if not _DATA_BOUNDARY_BOOTSTRAP:
     from ultron.cli.add_cmd import add
     from ultron.cli.agent_cmd import agent
     from ultron.cli.ask import ask
-    from ultron.cli.team_cmd import team
+    from ultron.cli.team_cmd import startup, team
     from ultron.cli.bench_cmd import bench
     from ultron.cli.channel_cmd import channel
     from ultron.cli.channels_cmd import channels
@@ -138,6 +138,7 @@ if not _DATA_BOUNDARY_BOOTSTRAP:
     cli.add_command(init, "init")
     cli.add_command(ask, "ask")
     cli.add_command(team, "team")
+    cli.add_command(startup, "startup")
     cli.add_command(chat, "chat")
     cli.add_command(serve, "serve")
     cli.add_command(model, "model")
