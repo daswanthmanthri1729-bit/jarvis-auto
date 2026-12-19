@@ -24,6 +24,7 @@ if not exist "%OJ%" mkdir "%OJ%"
 findstr /c:"claude-trading-skills" "%OJ%\config.toml" >nul 2>&1 || type "configs\trading-skills.toml" >> "%OJ%\config.toml"
 findstr /c:"blender-ai-plugin" "%OJ%\config.toml" >nul 2>&1 || type "configs\blender-skills.toml" >> "%OJ%\config.toml"
 findstr /c:"EL4CTEO/blender-skills" "%OJ%\config.toml" >nul 2>&1 || type "configs\blender-skills-2.toml" >> "%OJ%\config.toml"
+findstr /c:"obra/superpowers" "%OJ%\config.toml" >nul 2>&1 || type "configs\agent-skills.toml" >> "%OJ%\config.toml"
 rem Blender MCP (blender\): Ultron reads mcp-servers.json when config.toml names no MCP servers.
 set "REPO=%~dp0"
 set "REPO=%REPO:\=/%"

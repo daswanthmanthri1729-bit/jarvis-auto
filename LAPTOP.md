@@ -203,3 +203,19 @@ Good to know:
 
 - Blender control works through typing (`ultron ask` / `ultron chat`), not the voice orb. By voice, Pilot mode can still click around Blender's window.
 - If you already had a `mcp-servers.json`, setup leaves it alone. Add the `blender` entry from `Setup Ultron.cmd` to it yourself.
+
+## 9. General agent skills (391)
+
+`Setup Ultron.cmd` also imports these, so Ultron's agent plans, checks its work and follows proven workflows when you type to it (`uv run ultron ask` / `uv run ultron chat`):
+
+| Collection | Licence | Skills |
+|---|---|---|
+| [Superpowers](https://github.com/obra/superpowers) | MIT | 15: brainstorming, planning, TDD, debugging, code review, subagents |
+| [Matt Pocock Skills](https://github.com/mattpocock/skills) | MIT | 30: problem-solving, specs, design (unfinished drafts left out) |
+| [Everything Claude Code](https://github.com/affaan-m/everything-claude-code) | MIT | 329 from its main `skills/` folder (its translated copies are left out) |
+| [Anthropic Skills](https://github.com/anthropics/skills) | Apache-2.0 | 17: Word, Excel, PowerPoint, PDF, frontend design, web testing and more |
+
+Left out: Anthropic's `doc-coauthoring` (no licence file) and `claude-api` (fails Ultron's skill check; its description is too long).
+[Agent Skills Collection](https://github.com/sollexia/agent-skills) is a list of links with no skills in it, so there is nothing to import.
+
+Some skills only make sense for coding work. Ultron's agent picks one only when the task fits.

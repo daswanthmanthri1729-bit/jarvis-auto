@@ -433,6 +433,9 @@ def sync(
             skills_to_import = [
                 s for s in skills_to_import if s.category in cfg_categories
             ]
+        # Config filter: skill names to leave out (e.g. one without a licence)
+        cfg_exclude = set(src["filter"].get("exclude") or [])
+        skills_to_import = [s for s in skills_to_import if s.name not in cfg_exclude]
 
         installed_count = 0
         for resolved in skills_to_import:

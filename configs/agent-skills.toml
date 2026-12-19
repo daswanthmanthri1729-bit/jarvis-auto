@@ -1,0 +1,25 @@
+
+# General agent skill collections (all MIT except Anthropic's, which are Apache-2.0).
+# Setup Ultron.cmd appends this to %USERPROFILE%\.openjarvis\config.toml once.
+# sollexia/agent-skills is left out: it is a list of links and holds no skills.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/obra/superpowers"
+
+# in-progress/ holds unfinished drafts
+[[skills.sources]]
+source = "github"
+url = "https://github.com/mattpocock/skills"
+filter = { category = ["skills/engineering", "skills/productivity", "skills/misc"] }
+
+# Only the main skills/ folder: the rest are translations and copies for other tools
+[[skills.sources]]
+source = "github"
+url = "https://github.com/affaan-m/everything-claude-code"
+filter = { category = ["skills"] }
+
+# doc-coauthoring has no licence file, so it is left out
+[[skills.sources]]
+source = "github"
+url = "https://github.com/anthropics/skills"
+filter = { category = ["skills"], exclude = ["doc-coauthoring"] }
