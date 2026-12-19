@@ -526,31 +526,13 @@ _SECRET_FILE = re.compile(
     r"credential|wallet|seed|recovery|cloud-keys|token)",
     re.I,
 )
-_RISKY_EXT = {
-    ".exe",
-    ".msi",
-    ".bat",
-    ".cmd",
-    ".ps1",
-    ".vbs",
-    ".vbe",
-    ".js",
-    ".jse",
-    ".wsf",
-    ".hta",
-    ".scr",
-    ".lnk",
-    ".jar",
-    ".py",
-    ".pyw",
-    ".reg",
-    ".com",
-    ".cpl",
-    ".msc",
-    ".url",
-    ".iso",
-    ".img",
-}
+# Opened without asking. Anything else (programs, scripts, shortcuts, unknown types)
+# needs a yes: an allowlist, because new runnable extensions keep turning up.
+_SAFE_EXT = set(
+    ".pdf .txt .md .csv .rtf .doc .docx .xls .xlsx .ppt .pptx .odt .ods .odp "
+    ".jpg .jpeg .png .gif .bmp .webp .heic .svg .mp3 .wav .m4a .flac .ogg "
+    ".mp4 .mkv .mov .avi .webm .zip".split()
+)
 _LAST_FILES: list[Path] = []
 
 
@@ -872,13 +854,13 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
                 "action": "move_file",
                 "args": {"path": str(p), "to": dest},
             }
-        if p.suffix.lower() in _RISKY_EXT:
+        if p.suffix.lower() not in _SAFE_EXT:
             return {
-                "confirm": f"{p.name} is a program or script; opening it runs it. Say yes to run it, or cancel.",
+                "confirm": f"{p.name} may be a program or script; opening it can run it. Say yes to open it, or cancel.",
                 "action": "open_file",
                 "args": {"path": str(p)},
             }
-        os.startfile(str(p))  # noqa: S606 -- a non-executable file the user searched for
+        os.startfile(str(p))  # noqa: S606 -- an allowlisted document/media file
         return f"Opened {p.name}."
 
     if name == "read_clipboard":
