@@ -51,11 +51,55 @@ def test_voice_team_job_reports_by_voice_telegram_and_file(voice):
     assert sent and len(sent[0]) <= team_voice.TELEGRAM_CHARS + 200
 
 
-def test_voice_never_approves(voice):
+def test_risky_member_asks_first_and_starts_nothing(voice):
     events, _, _ = voice
-    team_voice.run("ask_team", {"goal": "add a cube", "member": "blender_engineer"}, "ask the blender engineer")
+    out = team_voice.run("ask_team", {"goal": "add a cube", "member": "blender_engineer"}, "ask the blender engineer")
+    assert isinstance(out, dict) and out["action"] == "ask_team"
+    assert "Say yes" in out["confirm"]
+    assert out["args"] == {"goal": "add a cube", "member": "blender_engineer"}
+    time.sleep(0.3)
+    assert not events  # nothing ran before the yes
+
+
+def test_yes_starts_that_member(voice):
+    events, _, _ = voice
+    out = team_voice.execute("ask_team", {"goal": "add a cube", "member": "blender_engineer"})
+    assert "on it" in out
+    _wait(events)
+    assert "did not start" not in events[0][1] and "OTHER" in events[0][1]
+
+
+def test_execute_rejects_anything_but_a_risky_member():
+    assert "Unknown action" in team_voice.execute("ask_team", {"goal": "x", "member": "researcher"})
+    assert "Unknown action" in team_voice.execute("ask_team", {"goal": "", "member": "blender_engineer"})
+    assert "Unknown action" in team_voice.execute("other", {"goal": "x", "member": "blender_engineer"})
+
+
+def test_approver_only_says_yes_to_the_approved_start():
+    q = team_voice.team.start_question("Blender Engineer", "add a cube")
+    ask = team_voice._approver(q)
+    assert ask(q) is True
+    assert ask("Allow execution of tool 'shell_exec' with args {'command': 'del *'}?") is False
+    assert ask(team_voice.team.start_question("Software Engineer", "add a cube")) is False
+    assert team_voice._approver(None)(q) is False  # the Chief's runs approve nothing
+
+
+def test_chief_by_voice_refuses_risky_members(voice):
+    events, _, _ = voice
+    team_voice._start("add a cube", "blender_engineer", None)  # as if the Chief had picked it
     _wait(events)
     assert "did not start" in events[0][1]
+
+
+def test_engineer_by_voice_works_in_its_own_folder(voice, monkeypatch, tmp_path):
+    events, _, _ = voice
+    seen = {}
+    monkeypatch.setattr(team_voice, "WORKSPACE", tmp_path / "UltronWorkspace")
+    monkeypatch.setattr(team_voice.team, "run_agent", lambda *a, **kw: seen.update(kw) or "done")
+    team_voice.execute("ask_team", {"goal": "make a todo app", "member": "software_engineer"})
+    _wait(events)
+    assert seen["workspace"] == str(tmp_path / "UltronWorkspace")
+    assert (tmp_path / "UltronWorkspace").is_dir()
 
 
 def test_voice_input_checks(voice):
@@ -68,3 +112,17 @@ def test_summary_is_short_and_cut_at_a_sentence():
     s = team_voice.summary(long, Path("r.md"))
     assert len(s) < team_voice.SPOKEN_CHARS + 120 and s.endswith("is in r.md.")
     assert "First fact here." in s
+
+
+def test_brain_runs_the_held_team_action_only_on_yes(monkeypatch):
+    from ultron.server import ultron_brain
+
+    calls = []
+    monkeypatch.setattr(team_voice, "execute", lambda action, args: calls.append((action, args)) or "started")
+    monkeypatch.setattr(ultron_brain, "log_action", lambda *a, **k: None)
+    draft = {"kind": "pc", "mod": team_voice.__name__, "say": "Say yes to let it start, or cancel.",
+             "action": "ask_team", "args": {"goal": "add a cube", "member": "blender_engineer"}}
+    assert ultron_brain._approved("c1", draft, "no") == "Okay, cancelled."
+    assert not calls
+    assert ultron_brain._approved("c1", draft, "yes") == "started"
+    assert calls == [("ask_team", {"goal": "add a cube", "member": "blender_engineer"})]

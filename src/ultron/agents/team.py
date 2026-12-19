@@ -48,6 +48,10 @@ def ask_terminal(question: str) -> bool:
         return click.confirm(question, default=False)
 
 
+def start_question(name: str, task: str) -> str:
+    return f"Let the {name} start on: {task[:300]!r}?"
+
+
 def roster() -> str:
     return "\n".join(
         f"- {k}: {t.get('description', '')}" for k, t in sorted(members().items())
@@ -84,8 +88,12 @@ def run_agent(
     model: str,
     config: Any = None,
     ask: Callable[[str], bool] = ask_terminal,
+    workspace: str | None = None,
 ) -> str:
-    """Run one team agent on *task* and return its answer as text."""
+    """Run one team agent on *task* and return its answer as text.
+
+    *workspace* is the folder the Software Engineer works in (default: the current one).
+    """
     if config is None:
         from ultron.core.config import load_config
 
@@ -94,14 +102,14 @@ def run_agent(
     if tpl is None or not (tpl.get("team") or agent_id == CHIEF):
         return f"There is no team member called {agent_id!r}. The team: {', '.join(sorted(members()))}."
     name = tpl.get("name", agent_id)
-    if tpl.get("approval") and not ask(f"Let the {name} start on: {task[:300]!r}?"):
+    if tpl.get("approval") and not ask(start_question(name, task)):
         return f"The {name} did not start: not approved."
 
     try:
         if tpl.get("agent_type") == "openhands":
             from ultron.agents.openhands import OpenHandsAgent
 
-            return OpenHandsAgent(engine, model).run(task).content or "(no answer)"
+            return OpenHandsAgent(engine, model, workspace=workspace).run(task).content or "(no answer)"
 
         from ultron.agents.orchestrator import OrchestratorAgent
 

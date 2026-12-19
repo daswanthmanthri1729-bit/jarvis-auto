@@ -265,5 +265,9 @@ uv run ultron team --list
 
 **By voice:** say *"Ultron, ask the team to research the best budget laptops and write me a short comparison"* (or name one member: *"ask the trading analyst to backtest RSI on TCS"*).
 The team works in the background. When it's done, Ultron says a short summary, sends the report to Telegram, and saves the full report in `%USERPROFILE%\.openjarvis\team-reports\`. One team job runs at a time.
-By voice, Ultron can't ask you the team's questions mid-run, so every one of them is answered **no**: the Software Engineer and Blender Engineer don't start, and shell commands (the Video Editor's) are refused. The report says so. For those jobs, type `uv run ultron team "..."` in a terminal and answer the questions there.
+
+**Approvals by voice:**
+- Name the Software Engineer or the Blender Engineer (*"ask the software engineer to make a to-do app"*) and Ultron asks first. Say **yes** and that member starts; say **cancel** and nothing happens. Your yes covers that one start only.
+- By voice, the Software Engineer works in its own folder, `%USERPROFILE%\UltronWorkspace`, never in Ultron's own code.
+- Every other question the team would ask mid-run is answered **no**: shell commands (the Video Editor's), and risky members the Chief of Staff tries to bring in. The report says so. For those, type `uv run ultron team "..."` in a terminal and answer each question there.
 

@@ -4,11 +4,14 @@ The team works for minutes, so it runs in the background. When it is done,
 Ultron says a short summary, sends the report to Telegram and saves the full
 report in ~/.openjarvis/team-reports/.
 
-By voice, every approval the team asks for mid-run is answered no: the brain
-can only take one yes right before an action, not questions that come up
-later. So the Software Engineer and Blender Engineer don't start and shell
-commands are refused; the report says so. For those, use `ultron team` in a
-terminal, where you can answer each question.
+Approvals by voice: the brain takes one spoken yes right before an action.
+- Name the Software Engineer or Blender Engineer and Ultron asks first; your
+  yes lets that one member start. Nothing else is approved by it.
+- Every other question that comes up mid-run is answered no: shell commands
+  (the Video Editor's), and risky members the Chief of Staff tries to use.
+  The report says so; for those, use `ultron team` in a terminal.
+- By voice the Software Engineer works in ~/UltronWorkspace, never in
+  Ultron's own code (changing Ultron is the owner-only self_dev action).
 """
 
 from __future__ import annotations
@@ -48,12 +51,18 @@ NAMES = {t["function"]["name"] for t in TOOLS}
 _JOB = threading.Lock()  # one team job at a time
 SPOKEN_CHARS = 400
 TELEGRAM_CHARS = 3800  # Telegram's limit is 4096
-_NO_TERMINAL = "nobody to ask by voice"
+WORKSPACE = Path.home() / "UltronWorkspace"
 
 
-def _deny(question: str) -> bool:
-    logger.info("Team approval refused by voice (%s): %s", _NO_TERMINAL, question[:200])
-    return False
+def _approver(approved: str | None):
+    """Yes only to the exact start question the owner already said yes to."""
+
+    def ask(question: str) -> bool:
+        ok = approved is not None and question == approved
+        logger.info("Team approval by voice %s: %s", "given" if ok else "refused", question[:200])
+        return ok
+
+    return ask
 
 
 def _save(goal: str, report: str) -> Path:
@@ -73,10 +82,14 @@ def summary(report: str, path: Path) -> str:
     return f"The team is done. {first} The full report is in {path.name}."
 
 
-def _work(goal: str, member: str) -> None:
+def _work(goal: str, member: str, approved: str | None) -> None:
     try:
         engine, model, config = team.resolve_engine()
-        report = team.run_agent(member, goal, engine=engine, model=model, config=config, ask=_deny)
+        WORKSPACE.mkdir(exist_ok=True)
+        report = team.run_agent(
+            member, goal, engine=engine, model=model, config=config,
+            ask=_approver(approved), workspace=str(WORKSPACE),
+        )
         path = _save(goal, report)
         spoken = summary(report, path)
         text = f"Team report: {goal}\n\n{report}"
@@ -98,12 +111,32 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
     member = str(args.get("member") or "") or team.CHIEF
     if member != team.CHIEF and member not in team.members():
         return f"There's no team member called {member}."
+    tpl = team.members().get(member, {})
+    if tpl.get("approval"):
+        name = tpl.get("name", member)
+        where = f" in your {WORKSPACE.name} folder" if tpl.get("agent_type") == "openhands" else " in your open Blender"
+        return {
+            "confirm": f"The {name} works on its own{where} and doesn't ask again once it starts. "
+            f"Say yes to let it start, or cancel.",
+            "action": "ask_team",
+            "args": {"goal": goal, "member": member},
+        }
+    return _start(goal, member, None)
+
+
+def _start(goal: str, member: str, approved: str | None) -> str:
     if not _JOB.acquire(blocking=False):
         return "The team is still on the last job. I'll tell you when it's done."
-    threading.Thread(target=_work, args=(goal, member), daemon=True, name="team-job").start()
+    threading.Thread(target=_work, args=(goal, member, approved), daemon=True, name="team-job").start()
     who = "The team is" if member == team.CHIEF else f"The {team.members()[member].get('name', member)} is"
     return f"{who} on it. It can take a few minutes; I'll tell you when it's done."
 
 
 def execute(action: str, args: dict[str, Any]) -> str:
-    return f"Unknown action {action}"  # nothing here needs a yes before it starts
+    """Runs only after the owner's spoken yes to the confirm from run()."""
+    goal = str(args.get("goal") or "").strip()
+    tpl = team.members().get(str(args.get("member") or ""))
+    if action != "ask_team" or not goal or not tpl or not tpl.get("approval"):
+        return f"Unknown action {action}"
+    member = tpl["id"]
+    return _start(goal, member, team.start_question(tpl.get("name", member), goal))
