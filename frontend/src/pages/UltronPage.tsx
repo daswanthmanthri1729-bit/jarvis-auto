@@ -70,7 +70,7 @@ type Settings = {
   sensitivity: number; // 1 (noisy room) .. 5 (quiet room)
   pauseMs: number; // silence that ends your sentence
   bargeIn: boolean; // talking while Ultron speaks interrupts it
-  orb: 'neural' | 'classic'; // neural = v3 particle orb (WebGL), classic = filament web
+  orb: 'picture' | 'neural' | 'classic'; // picture = your energy-core image, neural = v3 particle orb (WebGL), classic = filament web
 };
 
 const DEFAULTS: Settings = {
@@ -89,7 +89,7 @@ const DEFAULTS: Settings = {
   sensitivity: 3,
   pauseMs: 1600,
   bargeIn: true,
-  orb: 'neural',
+  orb: 'picture',
 };
 
 const LOCAL_MODEL = 'qwen3.5:2b';
@@ -137,9 +137,9 @@ function loadSettings(): Settings {
     // Ultron -> Ultron: move old saved settings onto Ultron's voice and colour once.
     if (saved.ultron !== 2) Object.assign(saved, { ultron: 2, engine: 'ultron', accent: 'orange' });
     // jarvis-auto: switch everyone to the orange energy-core look once; they can pick another theme after.
-    if (saved.jarvisLook !== 2) Object.assign(saved, { jarvisLook: 2, accent: 'orange' });
+    if ((saved.jarvisLook ?? 0) < 3) Object.assign(saved, { jarvisLook: 3, accent: 'orange', orb: 'picture' });
     // An older build saved the humanoid as an orb style; it is a separate look now.
-    if (saved.orb !== 'neural' && saved.orb !== 'classic') delete saved.orb;
+    if (!['picture', 'neural', 'classic'].includes(saved.orb)) delete saved.orb;
     return { ...DEFAULTS, ...saved };
   } catch {
     return DEFAULTS;
@@ -1244,10 +1244,12 @@ export function UltronPage() {
   useEffect(() => {
     const canvas = canvasRef.current!;
     // The v3 neural orb needs WebGL2; without it (or if chosen in Settings) the classic web is drawn.
+    // picture: the core is the energy-core image, animated by CSS from --lvl; nothing is drawn.
+    const picture = settingsRef.current.orb === 'picture';
     const orb = settingsRef.current.orb === 'neural' ? NeuralOrb.create(canvas) : null;
-    const g = orb ? null : canvas.getContext('2d');
+    const g = orb || picture ? null : canvas.getContext('2d');
     const buf = new Float32Array(1024);
-    const mesh = orb ? null : makeMesh();
+    const mesh = orb || picture ? null : makeMesh();
     const orbParams = new OrbParams();
     const orbDemo = new URLSearchParams(window.location.search).has('orbdemo'); // tour of every state
     let orbState: OrbState = 'idle';
@@ -1299,6 +1301,10 @@ export function UltronPage() {
       const target = p === 'speaking' ? speakingLevel : p === 'listening' ? micLevel * 6 : 0;
       levelRef.current += (Math.min(target, 1) - levelRef.current) * 0.25;
       const lvl = levelRef.current;
+      if (picture) {
+        canvas.parentElement?.style.setProperty('--lvl', lvl.toFixed(3));
+        return;
+      }
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const size = canvas.clientWidth;
@@ -1375,7 +1381,7 @@ export function UltronPage() {
 
   return (
     <div
-      className={`jv jv-${phase} jv-look-${look} ${vision && visionFloat === 'none' ? 'jv-vision-full' : ''} ${vision && visionFloat === 'app' ? 'jv-vision-mini' : ''}`}
+      className={`jv jv-${phase} jv-look-${look} jv-orb-${settings.orb} ${vision && visionFloat === 'none' ? 'jv-vision-full' : ''} ${vision && visionFloat === 'app' ? 'jv-vision-mini' : ''}`}
       style={{ '--acc': accent } as React.CSSProperties}
     >
       {vision && (
@@ -1494,6 +1500,13 @@ export function UltronPage() {
               <g className="jv-spin"><circle cx="200" cy="200" r="132" strokeWidth="4" strokeDasharray="90 740" /></g>
             </svg>
             {/* remounted when the orb style changes: a canvas keeps its first context type */}
+            {settings.orb === 'picture' && (
+              <span className="jv-picwrap" aria-hidden>
+                <span className="jv-picspin">
+                  <img className="jv-pic" src="/ultron-core.jpg" alt="" />
+                </span>
+              </span>
+            )}
             <canvas key={settings.orb} ref={canvasRef} className="jv-canvas" />
           </button>
           <div className="jv-status" role="status">
@@ -1800,6 +1813,7 @@ export function UltronPage() {
             <label>
               Core
               <select value={settings.orb} onChange={(e) => update({ orb: e.target.value as Settings['orb'] })}>
+                <option value="picture">Energy core (your picture, pulses with the voice)</option>
                 <option value="neural">Neural orb (red dust cloud, reacts to every state)</option>
                 <option value="classic">Classic web (lighter, no WebGL)</option>
               </select>
@@ -2142,7 +2156,7 @@ const CSS = `
 .jv-splash .jv-brand{font-size:34px}
 .jv-splash .jv-url{text-transform:none;letter-spacing:.1em}
 @keyframes jv-splash{0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){.jv-splash{display:none}.jv::before,.jv-grid::after,.jv-grid::before{animation:none}.jv-grid::after{display:none}}
+@media (prefers-reduced-motion:reduce){.jv-splash{display:none}.jv::before,.jv-grid::after,.jv-grid::before,.jv-pic,.jv-picspin{animation:none}.jv-grid::after{display:none}}
 .jv-top{position:relative;display:flex;justify-content:space-between;align-items:center;padding:18px 24px}
 .jv-brand{font:600 20px/1 "Cascadia Mono",Consolas,ui-monospace,monospace;letter-spacing:.42em;color:var(--acc);text-shadow:0 0 14px color-mix(in srgb,var(--acc) 60%,transparent)}
 .jv-sub{margin-top:6px;font:12px/1 "Cascadia Mono",Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
@@ -2192,6 +2206,20 @@ const CSS = `
 .jv-rings{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--acc);overflow:visible;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--acc) 55%,transparent))}
 .jv-rings g{transform-origin:200px 200px;will-change:transform}
 .jv-canvas{position:absolute;inset:0;width:100%;height:100%}
+/* jarvis-auto: "Energy core" style. The picture is Ultron: it turns slowly, glows brighter
+   while listening, spins up while thinking and swells with the voice (--lvl, set per frame). */
+.jv-orb-picture::before,.jv-orb-picture .jv-grid::before,.jv-orb-picture .jv-rings,.jv-orb-picture .jv-canvas{display:none}
+.jv-picwrap{position:absolute;inset:-16%;display:block;transform:scale(calc(1 + var(--lvl,0) * .14))}
+.jv-picwrap::before{content:"";position:absolute;inset:10%;z-index:-1;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--acc) 55%,transparent),transparent 65%);opacity:calc(.25 + var(--lvl,0) * .9)}
+.jv-picspin{display:block;width:100%;height:100%;animation:jv-core-spin 6s linear infinite paused}
+.jv-thinking .jv-picspin{animation-play-state:running}
+.jv-pic{display:block;width:100%;height:100%;object-fit:cover;object-position:46% 45%;border-radius:50%;
+  mask:radial-gradient(circle,#000 50%,transparent 70%);animation:jv-core-spin 60s linear infinite;transition:filter .4s}
+.jv-idle .jv-pic{filter:brightness(.85)}
+.jv-listening .jv-pic{filter:brightness(1.25) saturate(1.2)}
+.jv-speaking .jv-pic{filter:brightness(1.1)}
+@keyframes jv-core-spin{to{transform:rotate(360deg)}}
 .jv-humanoid{position:absolute;inset:0;z-index:0;pointer-events:none}
 .jv-mode-pills{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .jv-vis-pill{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;border:1px solid var(--acc);
