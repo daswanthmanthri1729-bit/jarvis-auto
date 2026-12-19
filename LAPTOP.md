@@ -262,5 +262,8 @@ uv run ultron team --list
 - Team members can't start other agents; only the Chief of Staff delegates.
 - Spending money, trading, publishing and installing stay your decision: the team recommends, you approve.
 - Add your own member: copy a file from `src/ultron/agents/templates/` (for example `researcher.toml`) to `%USERPROFILE%\.openjarvis\templates\`, give it a new `id`, and keep `team = true`.
-- The team works through typing (`ultron team`), not by voice.
+
+**By voice:** say *"Ultron, ask the team to research the best budget laptops and write me a short comparison"* (or name one member: *"ask the trading analyst to backtest RSI on TCS"*).
+The team works in the background. When it's done, Ultron says a short summary, sends the report to Telegram, and saves the full report in `%USERPROFILE%\.openjarvis\team-reports\`. One team job runs at a time.
+By voice, Ultron can't ask you the team's questions mid-run, so every one of them is answered **no**: the Software Engineer and Blender Engineer don't start, and shell commands (the Video Editor's) are refused. The report says so. For those jobs, type `uv run ultron team "..."` in a terminal and answer the questions there.
 

@@ -478,6 +478,7 @@ def _modules() -> tuple[Any, ...]:
         pc_control,
         self_dev,
         sentinel_mode,
+        team_voice,
         video_tools,
     )
 
@@ -486,6 +487,7 @@ def _modules() -> tuple[Any, ...]:
         browser_control,
         assistant_tools,
         video_tools,
+        team_voice,
         sentinel_mode,
         self_dev,
     ]

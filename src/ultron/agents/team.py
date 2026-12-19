@@ -135,6 +135,29 @@ def run_agent(
         return f"The {name} failed: {type(exc).__name__}: {exc}"
 
 
+def resolve_engine(model_name: str | None = None, engine_key: str | None = None) -> tuple[Any, str, Any]:
+    """(engine, model, config) the same way ``ultron ask`` picks them; RuntimeError if none."""
+    from ultron.core.config import load_config
+    from ultron.core.events import EventBus
+    from ultron.engine import get_engine
+    from ultron.intelligence import register_builtin_models
+    from ultron.security import setup_security
+
+    config = load_config()
+    register_builtin_models()
+    model = model_name or config.intelligence.default_model or None
+    resolved = get_engine(config, engine_key or config.intelligence.preferred_engine or None, model=model)
+    if resolved is None:
+        raise RuntimeError("No inference engine available. Run `ultron ask hello` for setup help.")
+    engine = setup_security(config, resolved[1], EventBus()).engine
+    if not model:
+        listed = engine.list_models()
+        model = listed[0] if listed else config.intelligence.fallback_model
+    if not model:
+        raise RuntimeError("No model available on the engine.")
+    return engine, model, config
+
+
 def run_many(
     assignments: List[Dict[str, str]], **kw: Any
 ) -> List[tuple[str, str]]:
