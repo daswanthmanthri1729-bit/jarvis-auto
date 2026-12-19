@@ -2437,8 +2437,10 @@ const CSS = `
 .jv-ok{color:var(--acc)}
 .jv-msg{color:var(--text)}
 .jv-perms{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.jv-perms li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 12px;border:1px solid var(--line);border-radius:8px}
-.jv-sub{font-size:13px;white-space:nowrap}
+.jv-actions .jv-perms li{flex-direction:row;justify-content:space-between;align-items:center;gap:12px;padding:2px 14px}
+.jv-perms .jv-check{flex:1;font-size:14px}
+.jv-perms .jv-askfirst{flex:0 0 auto;font-size:13px;color:var(--muted)!important;white-space:nowrap}
+.jv-perms li.jv-off{opacity:.6}
 .jv-day h3{margin:4px 0 8px;font-size:13px;color:var(--acc);font-weight:600}
 .jv-actions .jv-day ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .jv-day li.jv-you{border-style:dashed}

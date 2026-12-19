@@ -60,7 +60,7 @@ function KeyInput({ row, onSave }: { row: KeyRow; onSave: (name: string, value: 
           type={row.name.endsWith('_URL') || row.name === 'GMAIL_ADDRESS' ? 'text' : 'password'}
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder={row.hint ? 'Paste a new one to replace it' : 'Paste here'}
+          placeholder={row.hint ? 'Paste to replace' : 'Paste here'}
           autoComplete="off"
           spellCheck={false}
         />
@@ -171,12 +171,12 @@ export function PermissionsDrawer({ onClose }: { onClose: () => void }) {
           </div>
           <ol className="jv-perms">
             {state.groups.map((g) => (
-              <li key={g.id}>
+              <li key={g.id} className={g.on ? '' : 'jv-off'}>
                 <label className="jv-check">
                   <input type="checkbox" checked={g.on} onChange={(e) => void set({ group: g.id, on: e.target.checked })} />
                   {g.label}
                 </label>
-                <label className="jv-check jv-sub">
+                <label className="jv-check jv-askfirst">
                   <input type="checkbox" checked={g.ask} disabled={!g.on} onChange={(e) => void set({ group: g.id, ask: e.target.checked })} />
                   Ask first
                 </label>
@@ -205,12 +205,12 @@ export function ChatsDrawer({ onClose }: { onClose: () => void }) {
   const days = useMemo(() => {
     const words = q.trim().toLowerCase();
     const out = new Map<string, HistoryEntry[]>();
-    for (const e of [...(entries ?? [])].reverse()) {
+    for (const e of entries ?? []) {
       if (words && !e.text.toLowerCase().includes(words)) continue;
       const day = new Date(e.ts * 1000).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
       out.set(day, [...(out.get(day) ?? []), e]);
     }
-    return [...out];
+    return [...out].reverse(); // newest day first, each day read top to bottom
   }, [entries, q]);
   const clear = () =>
     call('/v1/ultron/history', 'DELETE').then(
@@ -219,7 +219,7 @@ export function ChatsDrawer({ onClose }: { onClose: () => void }) {
     );
   return (
     <Drawer title="Chats" wide onClose={onClose}>
-      <p className="jv-hint">Everything you said to Ultron and what it answered, typed or by voice, newest first. Saved on this PC.</p>
+      <p className="jv-hint">Everything you said to Ultron and what it answered, typed or by voice, newest day first. Saved on this PC.</p>
       <label>
         Search
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Words in a chat" />
