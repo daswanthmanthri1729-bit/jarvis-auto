@@ -8,7 +8,7 @@ The only thing removed is the 77 MB macOS Ollama binary, which a Windows laptop 
 1. Install [Git](https://git-scm.com/download/win), then clone this repo and open the folder.
 2. Double-click **`Setup Ultron.cmd`**. It installs uv and Node.js (via winget) if they are missing, then the Python and frontend dependencies.
 3. Get a free key at [build.nvidia.com](https://build.nvidia.com) and follow README steps 3 and 4 (the free model router).
-4. Put your keys in `C:\Users\<you>\.openjarvis\cloud-keys.env`. That file is outside the repo, so it is never committed. See README "Keys".
+4. Double-click **`Add API key.cmd`**, pick the online brain (1 = OpenRouter, 2 = NVIDIA, 3 = Gemini), and paste your key. You won't see it as you paste; that's on purpose. It is saved in `C:\Users\<you>\.openjarvis\cloud-keys.env`, outside the repo, so it is never committed. Then quit Ultron from the tray and start it again. Other keys (Telegram, Zerodha and so on) go in that same file; see README "Keys".
 5. Double-click **`Start Ultron.cmd`** and say *"Ultron, what's the weather?"*
 
 Laptop tips: plug in the charger the first time (the first run downloads speech models).
