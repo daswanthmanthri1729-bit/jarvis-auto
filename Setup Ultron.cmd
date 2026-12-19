@@ -6,7 +6,9 @@ where node >nul 2>&1 || winget install -e --id OpenJS.NodeJS.LTS --accept-source
 where ffmpeg >nul 2>&1 || winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements || goto :fail
 rem winget updates PATH only for new windows, so add the default install folders for this run.
 set "PATH=%PATH%;%USERPROFILE%\.local\bin;%LOCALAPPDATA%\Microsoft\WinGet\Links;%ProgramFiles%\nodejs"
-uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser || goto :fail
+uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser --extra openhands || goto :fail
+rem OpenHands needs Python 3.12+; on 3.11 uv skips it quietly, so say so.
+uv run python -c "import openhands.sdk" >nul 2>&1 || echo OpenHands coding agent not installed: it needs Python 3.12 or newer. See LAPTOP.md section 10.
 pushd frontend
 call npm install || (popd & goto :fail)
 popd

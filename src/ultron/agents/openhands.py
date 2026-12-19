@@ -14,6 +14,9 @@ from ultron.core.events import EventBus
 from ultron.core.registry import AgentRegistry
 from ultron.engine._stubs import InferenceEngine
 
+# Step cap per request, so a confused agent cannot loop (and spend) without end.
+MAX_STEPS = 60
+
 
 @AgentRegistry.register("openhands")
 class OpenHandsAgent(BaseAgent):
@@ -66,10 +69,12 @@ class OpenHandsAgent(BaseAgent):
         if denied is not None:
             return denied
         try:
-            from openhands.sdk import (  # type: ignore[import-untyped]
-                LLM,
-                Agent,
-                Conversation,
+            from openhands.sdk import LLM, Conversation  # type: ignore[import-untyped]
+            from openhands.sdk.conversation import (  # type: ignore[import-untyped]
+                get_agent_final_response,
+            )
+            from openhands.tools.preset.default import (  # type: ignore[import-untyped]
+                get_default_agent,
             )
         except ImportError:
             raise ImportError(
@@ -79,18 +84,37 @@ class OpenHandsAgent(BaseAgent):
 
         self._emit_turn_start(input)
 
-        llm = LLM(model=self._model, api_key=self._api_key)
-        agent = Agent(llm=llm)
-        conversation = Conversation(agent=agent, workspace=self._workspace)
+        # Terminal (PowerShell on Windows), file editor and task list; no browser.
+        llm = LLM(usage_id="ultron-openhands", **self._llm_settings())
+        agent = get_default_agent(llm=llm, cli_mode=True)
+        conversation = Conversation(
+            agent=agent, workspace=self._workspace, max_iteration_per_run=MAX_STEPS
+        )
         conversation.send_message(input)
         conversation.run()
-
-        # Extract result from conversation
-        messages = conversation.get_messages()
-        content = messages[-1].content if messages else ""
+        content = get_agent_final_response(conversation.state.events)
 
         self._emit_turn_end(turns=1)
         return AgentResult(content=content, turns=1)
+
+    def _llm_settings(self) -> dict[str, Any]:
+        """LLM_MODEL (+ LLM_API_KEY, LLM_BASE_URL) if set, else Ultron's own model route."""
+        if os.environ.get("LLM_MODEL"):
+            return {
+                "model": os.environ["LLM_MODEL"],
+                "api_key": self._api_key or None,
+                "base_url": os.environ.get("LLM_BASE_URL") or None,
+            }
+        # Same route as the voice brain: OmniRoute, or the provider ULTRON_PROVIDER names.
+        from ultron.server.ultron_brain import CLOUD_MODEL, _endpoint
+
+        url, headers, model = _endpoint(CLOUD_MODEL)
+        key = headers.get("Authorization", "").removeprefix("Bearer ").strip()
+        return {
+            "model": f"openai/{model}",  # LiteLLM's name for any OpenAI-compatible API
+            "api_key": key or "none",  # OmniRoute needs no key, LiteLLM needs a value
+            "base_url": url.removesuffix("/chat/completions"),
+        }
 
 
 __all__ = ["OpenHandsAgent"]

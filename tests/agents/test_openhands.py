@@ -55,3 +55,35 @@ class TestOpenHandsAgentConstructor:
         engine = MagicMock()
         agent = OpenHandsAgent(engine, "test-model", api_key="sk-test")
         assert agent._api_key == "sk-test"
+
+
+class TestOpenHandsAgentModelRoute:
+    def test_llm_model_env_wins(self, monkeypatch):
+        monkeypatch.setenv("LLM_MODEL", "openai/gpt-x")
+        monkeypatch.setenv("LLM_BASE_URL", "http://h/v1")
+        agent = OpenHandsAgent(MagicMock(), "m", api_key="k")
+        assert agent._llm_settings() == {
+            "model": "openai/gpt-x",
+            "api_key": "k",
+            "base_url": "http://h/v1",
+        }
+
+    def test_uses_ultron_provider_route(self, monkeypatch):
+        pytest.importorskip("fastapi")
+        monkeypatch.delenv("LLM_MODEL", raising=False)
+        monkeypatch.setenv("ULTRON_PROVIDER", "custom")
+        monkeypatch.setenv("ULTRON_API_BASE", "http://127.0.0.1:9/v1")
+        monkeypatch.setenv("ULTRON_API_KEY", "sk-1")
+        s = OpenHandsAgent(MagicMock(), "m")._llm_settings()
+        assert s["base_url"] == "http://127.0.0.1:9/v1"
+        assert s["api_key"] == "sk-1"
+        assert s["model"].startswith("openai/")
+
+    def test_omniroute_gets_placeholder_key(self, monkeypatch):
+        pytest.importorskip("fastapi")
+        monkeypatch.delenv("LLM_MODEL", raising=False)
+        monkeypatch.delenv("ULTRON_PROVIDER", raising=False)
+        s = OpenHandsAgent(MagicMock(), "m")._llm_settings()
+        assert s["api_key"] == "none"
+        assert s["model"] == "openai/ultron-free"
+        assert not s["base_url"].endswith("/chat/completions")

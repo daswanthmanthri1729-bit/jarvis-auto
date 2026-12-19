@@ -123,7 +123,7 @@ voice = [
     "sounddevice>=0.5",  # play_wav / record_until_silence in speech/voice_io.py
     "numpy>=1.24",
 ]
-openhands = ["openhands-sdk>=1.0; python_version >= '3.12'"]
+openhands = ["openhands-sdk==1.66.0; python_version >= '3.12'", "openhands-tools==1.66.0; python_version >= '3.12'"]
 # Apple Foundation Models (on-device AFM 3). Needs an Apple Silicon Mac on
 # macOS 26+ with Apple Intelligence enabled. The SDK compiles Swift bindings
 # at install time, so a full Xcode is required -- Command Line Tools alone
@@ -256,6 +256,10 @@ git_describe_command = [
 # hard-fail the build. Mirror the runtime sentinel in src/ultron/__init__.py.
 # Such builds can inject the real version via SETUPTOOLS_SCM_PRETEND_VERSION.
 fallback_version = "0.0.0+unknown"
+
+[tool.uv]
+# openhands-sdk 1.66 needs litellm 1.108.x; inference-litellm pins 1.109.1. Never installed together.
+conflicts = [[{ extra = "openhands" }, { extra = "inference-litellm" }]]
 
 [tool.uv.sources]
 openjarvis-rust = { path = "rust/crates/ultron-python" }

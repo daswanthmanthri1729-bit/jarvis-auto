@@ -219,3 +219,20 @@ Left out: Anthropic's `doc-coauthoring` (no licence file) and `claude-api` (fail
 [Agent Skills Collection](https://github.com/sollexia/agent-skills) is a list of links with no skills in it, so there is nothing to import.
 
 Some skills only make sense for coding work. Ultron's agent picks one only when the task fits.
+
+## 10. OpenHands coding agent
+
+[OpenHands](https://github.com/OpenHands/software-agent-sdk) (MIT) is a coding agent: it reads your code, edits files and runs commands (PowerShell on Windows) until the task is done.
+`Setup Ultron.cmd` installs it (SDK 1.66, the newest that works alongside Ultron's Telegram bot). It needs Python 3.12 or newer; setup says so if it was skipped.
+
+Open a terminal **in the project folder you want it to work on**, then:
+
+```bat
+uv run --project "C:\path\to\jarvis-auto" ultron ask --agent openhands "Add a test for the login function and make it pass"
+```
+
+- It uses the same model as Ultron (your free model router, or the provider in `ULTRON_PROVIDER`), so it needs no new key.
+  To give it a different model: set `LLM_MODEL` (for example `openai/gpt-5.5`), `LLM_API_KEY` and, if needed, `LLM_BASE_URL`.
+- It stops after 60 steps per request.
+- **It runs commands without asking first**, inside the folder you start it in. Use it on a project under Git, so you can undo its changes. Small free models may struggle with big tasks.
+
