@@ -103,13 +103,14 @@ class PhoneControl : AccessibilityService() {
         )
     }
 
-    fun press(key: String): Boolean = performGlobalAction(
-        when (key) {
+    fun press(key: String): Boolean {
+        val action = when (key) {
             "back" -> GLOBAL_ACTION_BACK
             "home" -> GLOBAL_ACTION_HOME
             "recents" -> GLOBAL_ACTION_RECENTS
             "notifications" -> GLOBAL_ACTION_NOTIFICATIONS
             else -> return false
         }
-    )
+        return performGlobalAction(action)
+    }
 }
