@@ -62,6 +62,7 @@ _DEFAULTS = {
     "wake_threshold": 0.5,
     "follow_up_s": 8,
     "pause_s": 1.1,
+    "style": "full",  # "full": the HUD window opens when called; "siri": a small popup instead
 }
 _HALLUCINATION = re.compile(
     r"^\W*(thank you|thanks for watching|you|bye|\.+|okay)\W*$", re.I
@@ -674,7 +675,8 @@ class Ears:
                 if _WAKE_ANY.search(heard) and voice_id.is_owner(audio):
                     mouth.stop()
                     self.app.set_state("hearing")
-                    open_hud()  # called by name: bring the HUD up so you see it listen and speak
+                    if self.app.s.get("style") != "siri":
+                        open_hud()  # called by name: bring the HUD up so you see it listen and speak
                     self._hear(stream, stt, frames, noise, wake_word=True)
                 elif (
                     mouth.speaking
@@ -746,6 +748,7 @@ class Ears:
             self.app.mouth.stop()
             self.app.conversing = False
             return
+        self.app.heard = (time.time(), text)  # the Siri-style popup shows it
         self.app.conversing = True
         threading.Thread(target=self.app.brain.ask, args=(text,), daemon=True).start()
 
@@ -881,6 +884,25 @@ def orb_frames(state: str, size: int):
     return frames
 
 
+POP_HOLD_S = 4.0  # the Siri-style popup stays this long after Ultron is done, then fades
+
+
+def popup_alpha(active: bool, idle_for: float) -> float:
+    """Siri-style popup: fully shown while Ultron hears, thinks or speaks, then a 1 s fade."""
+    return 1.0 if active else max(0.0, min(1.0, 1 - (idle_for - POP_HOLD_S)))
+
+
+def popup_caption(state: str, since: float, heard: tuple, said) -> tuple[str, bool]:
+    """The popup's line: the newest of what you said and what Ultron says, once it is newer
+    than this call to Ultron; else what Ultron is doing. Second value: True = your words."""
+    t, text, mine = max(
+        (heard[0], heard[1], True), *((at, s, False) for at, s in said), (0.0, "", False)
+    )
+    if text and t >= since:
+        return (f"\u201c{text}\u201d" if mine else text), mine
+    return {"thinking": "Thinking\u2026", "speaking": ""}.get(state, "Listening\u2026"), False
+
+
 class Widget:
     """Small always-on-top orb: dim when idle, bright while you talk to Ultron. Click = open Ultron, drag = move."""
 
@@ -947,6 +969,8 @@ class Widget:
         self.tick, self.press, self.shown = 0, None, None
         # Rendering all looks takes a few seconds, so do it off the UI thread.
         self.pil: dict[str, list] = {}
+        self.pil_pop: dict[str, list] = {}
+        self.POP = round(self.SIZE * 0.9)
 
         def render():
             try:
@@ -961,11 +985,14 @@ class Widget:
                     "error",
                 ):
                     self.pil[st] = orb_frames(st, self.SIZE)
+                for st in ("hearing", "thinking", "speaking", "follow"):
+                    self.pil_pop[st] = orb_frames(st, self.POP)
             except Exception:
                 log.exception("Orb rendering failed")
 
         threading.Thread(target=render, daemon=True, name="ultron-orb").start()
         self._pill_init(tk, sw)
+        self._pop_init(tk, sw)
         self.menu = tk.Menu(self.win, tearoff=0)
         self.menu.add_command(label="Open Ultron", command=open_hud)
         self.menu.add_command(label="Hide this widget", command=app.toggle_widget)
@@ -999,6 +1026,77 @@ class Widget:
         hwnd = user32.GetParent(self.pill.winfo_id())
         ex = user32.GetWindowLongW(hwnd, -20)  # GWL_EXSTYLE: layered, click-through
         user32.SetWindowLongW(hwnd, -20, ex | 0x80000 | 0x20)
+
+    def _pop_init(self, tk, sw: int) -> None:  # noqa: ANN001
+        """The Siri-style popup: a dark card at the top right with the orb and one line of
+        text. Shown when you call Ultron (style "siri"), it fades out when Ultron is done.
+        Click it to open the full HUD."""
+        k = self.SIZE / 96
+        self.pop_w, pad = round(400 * k), round(12 * k)
+        self.pop = tk.Toplevel(self.root)
+        self.pop.overrideredirect(True)
+        self.pop.attributes("-topmost", True, "-alpha", 0.0)
+        self.pop.configure(bg="#140505")
+        self.pop_canvas = tk.Canvas(
+            self.pop,
+            width=self.pop_w,
+            height=self.POP + 2 * pad,
+            bg="#140505",
+            highlightthickness=1,
+            highlightbackground="#ff5a1f",
+            bd=0,
+        )
+        self.pop_canvas.pack()
+        self.pop_img = self.pop_canvas.create_image(pad, pad, anchor="nw")
+        self.pop_text = self.pop_canvas.create_text(
+            self.POP + 2 * pad,
+            pad + self.POP // 2,
+            anchor="w",
+            width=self.pop_w - self.POP - 3 * pad,
+            fill="#ffb27a",
+            font=("Segoe UI", max(10, round(11 * k))),
+        )
+        self.pop.geometry(f"+{sw - self.pop_w - round(16 * k)}+{round(16 * k)}")
+        self.pop.withdraw()
+        self.pop_frames: dict[str, list] = {}
+        self.pop_shown, self.pop_active, self.pop_since = False, 0.0, 0.0
+        self.pop_canvas.bind("<Button-1>", lambda _e: open_hud())
+
+    def _pop_frame(self, state: str) -> None:
+        import textwrap
+
+        from PIL import ImageTk
+
+        now, active = time.time(), state in self.ACTIVE
+        if active:
+            self.pop_active = now
+        on = self.app.s.get("style") == "siri"
+        alpha = popup_alpha(active, now - self.pop_active) if on else 0.0
+        if not alpha:
+            if self.pop_shown:
+                self.pop.withdraw()
+                self.pop_shown = False
+            return
+        if not self.pop_shown:
+            self.pop_since = now - 1  # this call's words; the wake burst came just before
+            self.pop.deiconify()
+            self.pop_shown = True
+        self.pop.attributes("-topmost", True, "-alpha", 0.96 * alpha)
+        look = state if state in self.pil_pop else "speaking" if not active else "hearing"
+        if look not in self.pop_frames and look in self.pil_pop:
+            self.pop_frames[look] = [ImageTk.PhotoImage(f) for f in self.pil_pop[look]]
+        if frames := self.pop_frames.get(look):
+            self.pop_canvas.itemconfigure(
+                self.pop_img, image=frames[int(now / 0.07) % len(frames)]
+            )
+        text, mine = popup_caption(
+            state, self.pop_since, self.app.heard, list(self.app.mouth.said)
+        )
+        self.pop_canvas.itemconfigure(
+            self.pop_text,
+            text=textwrap.shorten(text, 140, placeholder="\u2026"),
+            fill="#d8c8c0" if mine else "#ffb27a",
+        )
 
     def _pill_frame(self) -> None:
         from PIL import ImageTk
@@ -1048,6 +1146,7 @@ class Widget:
             return
         self._pill_frame()
         state = self.app.state or "starting"
+        self._pop_frame(state)
         visible = self.app.s.get("widget", True)
         if visible != self.shown:
             (self.win.deiconify if visible else self.win.withdraw)()
@@ -1110,6 +1209,7 @@ class UltronApp:
         self.pilot = ""  # Pilot mode's status while it is on ("" = off)
         self.pilot_info = {"step": 0, "since": 0.0, "took": 0.0}
         self.conversing = False
+        self.heard: tuple[float, str] = (0.0, "")
         self.state = ""
         self.icon = None
         self.done = False
@@ -1199,6 +1299,13 @@ class UltronApp:
 
         return fn
 
+    def _set_style(self, name: str):
+        def fn(_icon, _item):
+            self.s["style"] = name
+            save_settings(self.s)
+
+        return fn
+
     def menu(self):
         import pystray
         from pystray import MenuItem as Item
@@ -1230,6 +1337,23 @@ class UltronApp:
                 checked=lambda _i: self.s["private_voice"],
             ),
             Item("Microphone", pystray.Menu(*mics)),
+            Item(
+                "Look when called",
+                pystray.Menu(
+                    *(
+                        Item(
+                            label,
+                            self._set_style(name),
+                            checked=lambda _i, n=name: self.s.get("style") == n,
+                            radio=True,
+                        )
+                        for name, label in (
+                            ("full", "Full HUD window"),
+                            ("siri", "Siri-style popup"),
+                        )
+                    )
+                ),
+            ),
             Item(
                 "Start with Windows",
                 lambda *_: set_autostart(not autostart_on()),
@@ -1329,7 +1453,8 @@ def main() -> None:
     except Exception:
         pass
     load_env()
-    open_hud()  # always show the window with the orb, also after a restart
+    if load_settings().get("style") != "siri":
+        open_hud()  # show the window with the orb, also after a restart
     try:
         UltronApp().run()
     except Exception:

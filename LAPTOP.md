@@ -173,6 +173,11 @@ GPL tools are fine for personal use. Only pick them if you plan to share your ch
 - Say **"Optimus"** (or "Hey Optimus, ...") as well as "Ultron". The HUD window jumps to the front, so you see it listen and then answer out loud.
 - Ultron's core is your energy-core picture (`frontend/public/ultron-core.jpg`). It turns slowly, spins faster while thinking, brightens while listening, and swells and glows with the voice while it speaks. Around it are pieces from the J.A.R.V.I.S picture, in orange: turning HUD rings, voice bars at its sides that move while it speaks or hears you, a moving floor grid, and circuit lines with gauges in the bottom corners. To go back to the neural orb: Settings → Core. To pick another colour: Settings → Theme.
 
+**Two styles when you call Ultron.** Right-click the Ultron tray icon → **Look when called**:
+
+- **Full HUD window** (the default): the big HUD window above comes to the front.
+- **Siri-style popup**: no big window. A small dark card appears at the top right with the orb and one line of text: "Listening…", then your words, then Ultron's answer as it speaks. It glows while listening, moves with the voice while speaking, stays a few seconds after the answer (so you can ask a follow-up), then fades away. Click the card to open the full HUD. In this style the HUD also doesn't open by itself when Ultron starts.
+
 ## 8. Blender
 
 Install [Blender](https://www.blender.org/download/) 5.1 or newer first.
