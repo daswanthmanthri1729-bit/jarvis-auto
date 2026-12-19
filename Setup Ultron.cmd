@@ -1,0 +1,21 @@
+@echo off
+rem One-time setup for a Windows 10/11 laptop: installs uv and Node.js if missing, then the README quick-start deps.
+cd /d "%~dp0"
+where uv >nul 2>&1 || winget install -e --id astral-sh.uv --accept-source-agreements --accept-package-agreements || goto :fail
+where node >nul 2>&1 || winget install -e --id OpenJS.NodeJS.LTS --accept-source-agreements --accept-package-agreements || goto :fail
+rem winget updates PATH only for new windows, so add the default install folders for this run.
+set "PATH=%PATH%;%USERPROFILE%\.local\bin;%LOCALAPPDATA%\Microsoft\WinGet\Links;%ProgramFiles%\nodejs"
+uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser || goto :fail
+pushd frontend
+call npm install || (popd & goto :fail)
+popd
+echo.
+echo Setup done. Next steps are in LAPTOP.md (API key, Telegram, OpenClaw skills).
+echo Then double-click "Start Ultron.cmd".
+pause
+exit /b 0
+:fail
+echo.
+echo Setup failed. Read the error above. If winget is missing, install uv and Node.js 22+ by hand, then run this again.
+pause
+exit /b 1
