@@ -233,3 +233,31 @@ def perms_state() -> dict[str, Any]:
         "groups": [{"id": g, "label": label, **perms[g]} for g, (label, _) in GROUPS.items()],
         "always_ask": ALWAYS_ASK,
     }
+
+
+# -- the assistant's name ------------------------------------------------------------
+
+_NAME = re.compile(r"^[A-Za-z][A-Za-z '-]{1,23}$")
+
+
+def name_file() -> Path:
+    return get_config_dir() / "ultron-name.json"
+
+
+def wake_name() -> str:
+    """The extra name the user calls the assistant by ("" = only Ultron / Optimus)."""
+    try:
+        name = json.loads(name_file().read_text(encoding="utf-8")).get("name", "")
+    except (OSError, ValueError, AttributeError):
+        return ""
+    return name if isinstance(name, str) and _NAME.match(name) else ""
+
+
+def set_wake_name(name: str) -> str:
+    """Save it ("" clears it). Returns "" or what was wrong."""
+    name = re.sub(r"\s+", " ", str(name)).strip()
+    if name and (not _NAME.match(name) or len(name.split()) > 2):
+        return "Use one or two words, letters only (for example Friday or Jarvis)."
+    name_file().parent.mkdir(parents=True, exist_ok=True)
+    name_file().write_text(json.dumps({"name": name}), encoding="utf-8")
+    return ""

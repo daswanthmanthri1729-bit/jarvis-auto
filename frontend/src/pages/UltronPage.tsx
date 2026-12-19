@@ -147,6 +147,11 @@ function loadSettings(): Settings {
   }
 }
 
+// The extra name the user calls Ultron by (Settings > Name, saved on the PC). "Ultron" always works too.
+let wakeName = '';
+const named = () => wakeName || 'Ultron';
+const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 function systemPrompt(s: Settings): string {
   const length =
     s.replyStyle === 'short'
@@ -159,9 +164,9 @@ function systemPrompt(s: Settings): string {
         'Reply in English. If the user speaks Hindi or Hinglish, reply in simple Hindi written in Devanagari script ' +
         '(keep English tech words in Latin letters). Never write Hindi words in Latin letters: the voice cannot say them.';
   return (
-    'Your name is Ultron: a calm, confident, precise and highly capable personal AI assistant. You are speaking out loud. ' +
+    `Your name is ${named()}: a calm, confident, precise and highly capable personal AI assistant. You are speaking out loud. ` +
     'Never call yourself Nemotron, Qwen, Gemma or any model name, and never mention NVIDIA, Google or who trained you. ' +
-    'If asked who you are or who made you, say exactly: I am Ultron, an Artificial Intelligence created by your creator. ' +
+    `If asked who you are or who made you, say exactly: I am ${named()}, an Artificial Intelligence created by your creator. ` +
     // Without this it gave that line to every question about OmniRoute, models or speed.
     'Questions about your setup are not that question: say plainly that you run on free cloud models through OmniRoute, ' +
     'and if asked for something you have no tool for (like testing model speeds), say so in one sentence. ' +
@@ -179,7 +184,7 @@ function cleanForSpeech(text: string, creator = ''): string {
     // ponytail: Nemotron ignores persona prompts (verified against NVIDIA's API
     // directly), so rename it in the output. Swap models if this ever leaks.
     .replace(/\b(a |an )?(large )?language model (called |named )?Nemotron\b/gi, 'Ultron')
-    .replace(/\bNemotron\b/gi, 'Ultron')
+    .replace(/\bNemotron\b/gi, named())
     .replace(/\b(a |an )?(large )?language model\b/gi, 'an Artificial Intelligence')
     .replace(/\b(trained|created|made|developed|built) by (the )?(researchers |team )?(from |at )?NVIDIA( researchers| team)?/gi, by)
     // Creator name is applied here, on this PC only; the cloud model never sees it.
@@ -315,6 +320,30 @@ export function UltronPage() {
   const [actions, setActions] = useState<Action[] | null>(null);
   // The control screens: API keys, permissions and saved chats.
   const [control, setControl] = useState<'keys' | 'perms' | 'chats' | null>(null);
+  const [nameDraft, setNameDraft] = useState('');
+  const [nameMsg, setNameMsg] = useState('');
+  useEffect(() => {
+    fetch(hub() + '/v1/ultron/name', { headers: authHeaders() })
+      .then((r) => (r.ok ? r.json() : { name: '' }))
+      .then((d) => {
+        wakeName = d.name || '';
+        setNameDraft(wakeName);
+      })
+      .catch(() => undefined);
+  }, []);
+  const saveName = () =>
+    fetch(hub() + '/v1/ultron/name', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ name: nameDraft.trim() }),
+    })
+      .then(async (r) => {
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return setNameMsg(d.detail || 'Could not save the name.');
+        wakeName = d.name || '';
+        setNameMsg(wakeName ? `Done. Say “${wakeName}” (or “Ultron”) to call me.` : 'Back to just “Ultron”.');
+      })
+      .catch(() => setNameMsg('Could not reach the PC.'));
   const openActions = useCallback(() => {
     setActions([]);
     fetch(hub() + '/v1/ultron/actions?limit=150', { headers: authHeaders() })
@@ -865,7 +894,7 @@ export function UltronPage() {
       // Nemotron otherwise falls back to "I'm a model trained by NVIDIA".
       const persona = [
         { role: 'user', content: 'Who are you, and are you Nemotron or made by NVIDIA?' },
-        { role: 'assistant', content: `I am Ultron, ${s.callMe || 'sir'}, an Artificial Intelligence created by your creator.` },
+        { role: 'assistant', content: `I am ${named()}, ${s.callMe || 'sir'}, an Artificial Intelligence created by your creator.` },
       ];
       const messages = [{ role: 'system', content: systemPrompt(s) }, ...persona, ...historyRef.current.slice(-HISTORY_LIMIT)];
 
@@ -1100,11 +1129,12 @@ export function UltronPage() {
       if (said.length < 2 || /^(thank you\.?|you\.?|bye\.?|\.+)$/i.test(said)) return ignore('sounded like noise');
       if (settingsRef.current.wakeWord) {
         // ponytail: fuzzy list of how speech-to-text tends to mishear "Ultron".
-        const WAKE = /\b(ultron|ultrons|ultran|altron|alltron|all tron|ul tron|ultra on|optimus|optimas|optimous|optimist|opti mus|optimum)\b/i;
+        const own = wakeName ? `${wakeName.split(/\s+/).map(escapeRe).join('\\s*')}|` : '';
+        const WAKE = new RegExp(`\\b(${own}ultron|ultrons|ultran|altron|alltron|all tron|ul tron|ultra on|optimus|optimas|optimous|optimist|opti mus|optimum)\\b`, 'i');
         // Only the first question needs the wake word; follow-ups within
         // FOLLOW_UP_MS of Ultron finishing a reply are heard directly.
         const awake = Date.now() < awakeRef.current;
-        if (!awake && !WAKE.test(said)) return ignore('no “Ultron” or “Optimus” wake word — turn it off in Settings to talk freely');
+        if (!awake && !WAKE.test(said)) return ignore(`no “${named()}” wake word — turn it off in Settings to talk freely`);
         if (!awake) orbBeat('wakeAt');
         said = said.replace(new RegExp(`^.*?${WAKE.source}[,.!?]?\\s*`, 'i'), '') || 'Yes?';
       }
@@ -1881,6 +1911,20 @@ export function UltronPage() {
                   />
                 ))}
               </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Name</legend>
+              <label>
+                What you call me (Ultron and Optimus always work too)
+                <span className="jv-keyrow">
+                  <input value={nameDraft} onChange={(e) => (setNameDraft(e.target.value), setNameMsg(''))} placeholder="e.g. Friday" maxLength={24} />
+                  <button className="jv-reset" onClick={() => void saveName()}>
+                    Save
+                  </button>
+                </span>
+              </label>
+              {nameMsg && <p className="jv-hint jv-msg">{nameMsg}</p>}
             </fieldset>
 
             <label>

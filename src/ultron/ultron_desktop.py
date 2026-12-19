@@ -81,6 +81,20 @@ _WAKE_PREFIX = re.compile(r"^\W*(hey|hi|he|okay|ok)?\W*" + _ULTRON + r"\b\W*", r
 _WAKE_ANY = re.compile(
     r"\b" + _ULTRON + r"\b", re.I
 )  # detection: "Ultron" anywhere in the burst
+
+
+def wake_patterns(name: str = "") -> tuple[re.Pattern, re.Pattern]:
+    """(prefix, anywhere) patterns for Ultron, Optimus and the user's own name for it."""
+    words = _ULTRON
+    if name.strip():  # Settings > Name in the Ultron window, e.g. "Friday"
+        own = r"\s*".join(re.escape(w) for w in name.split())
+        words = f"({own}|{_ULTRON[1:-1]})"
+    return (
+        re.compile(r"^\W*(hey|hi|he|okay|ok)?\W*" + words + r"\b\W*", re.I),
+        re.compile(r"\b" + words + r"\b", re.I),
+    )
+
+
 _STT_HINTS = "Ultron, Optimus, bug bounty, recon, scope, findings, Telegram, Gmail, calendar, reminder, YouTube, Chrome."
 _VIRTUAL = re.compile(
     r"virtual|oculus|vad|stereo mix|sound mapper|hands-free|cable|voicemeeter", re.I
@@ -591,13 +605,12 @@ class Ears:
         )
         return wake, stt
 
-    @staticmethod
-    def burst_text(wake, audio: np.ndarray) -> str:
+    def burst_text(self, wake, audio: np.ndarray) -> str:
         segs, _ = wake.transcribe(
             audio,
             language="en",
             beam_size=1,
-            hotwords="Ultron",
+            hotwords=" ".join(["Ultron", self.app.wake_name]).strip(),
             without_timestamps=True,
         )
         heard = " ".join(seg.text for seg in segs)
@@ -690,7 +703,10 @@ class Ears:
                 frames = [*pre, *frames]
                 pre.clear()
                 heard = self.burst_text(wake, audio)
-                if _WAKE_ANY.search(heard) and voice_id.is_owner(audio):
+                if (
+                    wake_patterns(self.app.wake_name)[1].search(heard)
+                    and voice_id.is_owner(audio)
+                ):
                     mouth.stop()
                     self.app.set_state("hearing")
                     if self.app.s.get("style") != "siri":
@@ -743,11 +759,11 @@ class Ears:
             language="en",
             beam_size=5,
             vad_filter=True,
-            initial_prompt=_STT_HINTS,
+            initial_prompt=f"{self.app.wake_name}, {_STT_HINTS}".lstrip(", "),
             hotwords=os.environ.get("ULTRON_STT_HOTWORDS", "").strip() or None,
         )
         text = " ".join(seg.text for seg in segs).strip()
-        text = _WAKE_PREFIX.sub("", text).strip()
+        text = wake_patterns(self.app.wake_name)[0].sub("", text).strip()
         log.info("Heard: %s", text[:200])
         if not text or _HALLUCINATION.match(text):
             if wake_word:
@@ -1228,6 +1244,7 @@ class UltronApp:
         self.pilot_info = {"step": 0, "since": 0.0, "took": 0.0}
         self.conversing = False
         self.heard: tuple[float, str] = (0.0, "")
+        self.wake_name = ""  # Settings > Name in the Ultron window; "Ultron" always works too
         self.state = ""
         self.icon = None
         self.done = False
@@ -1258,6 +1275,7 @@ class UltronApp:
                     f"{API}/v1/ultron/events", params={"client": "desktop"}, timeout=5
                 ).json()
                 self.hud_listening = bool(d.get("hud_listening"))
+                self.wake_name = str(d.get("wake_name") or "")
                 vision = bool(d.get("vision_on"))
                 float_hud(vision and bool(d.get("vision_mini")))
                 self.pilot = (

@@ -2339,6 +2339,24 @@ def ultron_keys_set(request: Request, body: dict[str, Any]) -> dict[str, Any]:
     return control.keys_state()
 
 
+@ultron_router.get("/v1/ultron/name")
+def ultron_name(request: Request) -> dict[str, str]:
+    """The extra name Ultron answers to (Settings > Name)."""
+    _check(request)
+    return {"name": _wake_name()}
+
+
+@ultron_router.post("/v1/ultron/name")
+def ultron_name_set(request: Request, body: dict[str, Any]) -> dict[str, str]:
+    _check(request, json_body=True)
+    _control_ok(request)
+    from ultron.server import control
+
+    if err := control.set_wake_name(str(body.get("name", ""))):
+        raise HTTPException(status_code=400, detail=err)
+    return {"name": _wake_name()}
+
+
 @ultron_router.get("/v1/ultron/permissions")
 def ultron_perms(request: Request) -> dict[str, Any]:
     _check(request)
@@ -2421,7 +2439,14 @@ def ultron_events(
         "pilot_since": pilot_mode.STATE["since"],
         "pilot_took": pilot_mode.STATE["took"],
         "owner_lock": owner_lock.locked(),
+        "wake_name": _wake_name(),
     }
+
+
+def _wake_name() -> str:
+    from ultron.server import control
+
+    return control.wake_name()
 
 
 if __name__ == "__main__":  # quick self-check of the confirmation rules
