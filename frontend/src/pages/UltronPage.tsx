@@ -73,7 +73,7 @@ type Settings = {
 };
 
 const DEFAULTS: Settings = {
-  accent: 'ultron',
+  accent: 'neon',
   ears: 'browser',
   lang: 'en-IN',
   engine: 'ultron',
@@ -134,7 +134,9 @@ function loadSettings(): Settings {
   try {
     const saved = JSON.parse(localStorage.getItem('ultron.settings') || '{}');
     // Ultron -> Ultron: move old saved settings onto Ultron's voice and colour once.
-    if (saved.ultron !== 2) Object.assign(saved, { ultron: 2, engine: 'ultron', accent: 'ultron' });
+    if (saved.ultron !== 2) Object.assign(saved, { ultron: 2, engine: 'ultron', accent: 'neon' });
+    // jarvis-auto: switch everyone to the blue J.A.R.V.I.S. look once; they can pick another theme after.
+    if (saved.jarvisLook !== 1) Object.assign(saved, { jarvisLook: 1, accent: 'neon' });
     // An older build saved the humanoid as an orb style; it is a separate look now.
     if (saved.orb !== 'neural' && saved.orb !== 'classic') delete saved.orb;
     return { ...DEFAULTS, ...saved };
@@ -2086,9 +2088,10 @@ function Meter({ label, pct, value, spark, mini, warn = 'high' }: { label: strin
 }
 
 const CSS = `
-.jv{--bg:#070203;--panel:rgba(18,4,6,.42);--line:color-mix(in srgb,var(--acc) 28%,transparent);--text:#ffe8e4;--muted:#c49a95;
+.jv{--bg:#02060c;--panel:rgba(4,10,18,.42);--line:color-mix(in srgb,var(--acc) 28%,transparent);--text:#e8f4ff;--muted:#95a9c4;
   position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;color:var(--text);
-  background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--acc) 14%,#160405) 0%,var(--bg) 55%,#000 100%);
+  background:radial-gradient(ellipse at 50% 45%,rgba(2,6,12,.35) 0%,rgba(2,6,12,.72) 55%,rgba(0,0,0,.9) 100%),
+    url(/jarvis-hud.jpg) center/cover no-repeat,var(--bg);
   font:15px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .jv *{box-sizing:border-box}
 .jv-grid{position:absolute;inset:0;pointer-events:none;
