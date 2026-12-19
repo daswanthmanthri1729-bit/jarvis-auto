@@ -3,7 +3,7 @@ import type React from 'react';
 import { useNavigate } from 'react-router';
 import { ChevronDown, Crosshair, Eye, History, KeyRound, MessagesSquare, Mic, MicOff, Send, Settings2, ShieldCheck, Square, X } from 'lucide-react';
 import { authHeaders, synthesizeSpeech, transcribeAudio } from '../lib/api';
-import { alwaysListen, checkLink, confirmText, fetchHistory, hub, isSynced, listenOnce, loadLink, logTurn, messageAlerts, onPhone, parsePhoneCommand, phoneContacts, runPhoneAction, saveLink, phoneName, savePhoneName, speakNative, stopNative, takeHeard, type PhoneAction, type PhoneLink } from '../lib/phone';
+import { alwaysListen, checkLink, fastCloud, confirmText, fetchHistory, hub, isSynced, listenOnce, loadLink, logTurn, messageAlerts, onPhone, parsePhoneCommand, phoneContacts, runPhoneAction, saveLink, phoneName, savePhoneName, speakNative, stopNative, takeHeard, type PhoneAction, type PhoneLink } from '../lib/phone';
 import { openControlSettings, PHONE_TASK, runOnPhone } from '../lib/phoneControl';
 import { drawSphere, fire, makeMesh } from '../lib/neuralSphere';
 import { isBargeIn, isPastEcho, tooShortToJudge } from '../lib/echo';
@@ -953,7 +953,7 @@ export function UltronPage() {
       const link = loadLink();
       const routes: Array<[string, object, HeadersInit]> = !isSynced()
         ? // Standalone phone: the user's own cloud key, straight from the phone.
-          [[`${link.cloudBase.replace(/\/+$/, '')}/chat/completions`, { ...body, model: link.cloudModel }, { Authorization: `Bearer ${link.cloudKey}` }]]
+          [[`${link.cloudBase.replace(/\/+$/, '')}/chat/completions`, { ...body, model: link.cloudModel, ...fastCloud(link.cloudBase) }, { Authorization: `Bearer ${link.cloudKey}` }]]
         : onPhone()
           ? [[`${hub()}/v1/chat/completions`, { ...body, model: LOCAL_MODEL }, authHeaders()]] // /omni is the PC's dev proxy only
           : s.model === LOCAL_MODEL

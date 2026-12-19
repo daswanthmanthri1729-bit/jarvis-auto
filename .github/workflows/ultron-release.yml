@@ -91,14 +91,26 @@ jobs:
         run: |
           ln -sf "$GITHUB_WORKSPACE/frontend/node_modules/@tauri-apps/cli/tauri.js" src-tauri/tauri
           node "$GITHUB_WORKSPACE/frontend/node_modules/@tauri-apps/cli/tauri.js" android init --ci
+      # Gradle's downloads, kept between runs: Maven Central rate-limits shared runners (HTTP 429).
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('mobile/plugins/ultronvoice/android/build.gradle.kts') }}
+          restore-keys: gradle-${{ runner.os }}-
       - name: Build the APK
         working-directory: mobile
         # A debug-signed APK installs on any phone (allow "install unknown apps").
         # ponytail: debug key; a store-ready release needs your own signing key in secrets.
         run: |
-          node "$GITHUB_WORKSPACE/frontend/node_modules/@tauri-apps/cli/tauri.js" android build --apk --debug \
-            --target aarch64 --target armv7 \
-            --config "{\"version\":\"${{ inputs.version }}\"}"
+          for try in 1 2 3; do  # a 429 from Maven Central passes after a short wait
+            node "$GITHUB_WORKSPACE/frontend/node_modules/@tauri-apps/cli/tauri.js" android build --apk --debug \
+              --target aarch64 --target armv7 \
+              --config "{\"version\":\"${{ inputs.version }}\"}" && exit 0
+            echo "Build try $try failed; waiting before the next one."; sleep $((try * 90))
+          done
+          exit 1
       - name: Name the APK
         run: |
           apk=$(find mobile/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)

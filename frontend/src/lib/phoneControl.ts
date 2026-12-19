@@ -11,7 +11,7 @@
  */
 import { invoke } from '@tauri-apps/api/core';
 import { authHeaders } from './api';
-import { hub, isSynced, loadLink } from './phone';
+import { fastCloud, hub, isSynced, loadLink } from './phone';
 
 export type Item = { n: number; kind: string; label: string; password?: boolean };
 export type Screen = { app: string; items: Item[] };
@@ -99,7 +99,7 @@ async function think(messages: object[]): Promise<string> {
     ? [`${hub()}/v1/ultron/phone/think`, { messages }, authHeaders()]
     : [
         `${link.cloudBase.replace(/\/+$/, '')}/chat/completions`,
-        { model: link.cloudModel, messages, temperature: 0.1, max_tokens: 200 },
+        { model: link.cloudModel, messages, temperature: 0.1, max_tokens: 200, ...fastCloud(link.cloudBase) },
         { Authorization: `Bearer ${link.cloudKey}` },
       ];
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });

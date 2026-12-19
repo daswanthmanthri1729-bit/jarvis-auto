@@ -31,6 +31,11 @@ const DEFAULTS: PhoneLink = {
   cloudModel: 'google/gemini-2.5-flash',
 };
 
+/** OpenRouter: skip the model's silent "thinking" before it answers (much faster first word).
+ * Other endpoints get nothing extra: some reject fields they don't know. */
+export const fastCloud = (base: string): Record<string, unknown> =>
+  /openrouter\.ai/.test(base) ? { reasoning: { enabled: false } } : {};
+
 export const onPhone = (): boolean => isTauri() && /Android/i.test(navigator.userAgent);
 
 export function loadLink(): PhoneLink {
