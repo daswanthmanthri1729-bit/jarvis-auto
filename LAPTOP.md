@@ -187,14 +187,17 @@ Then type, for example:
 uv run ultron ask "In Blender, add a cube and a camera looking at it, then render a preview"
 ```
 
-**Blender skills (129, all MIT), imported by setup:**
+**Blender skills (162, MIT or Apache-2.0), imported by setup:**
 [Blender AI Plugin](https://github.com/proyecto26/blender-ai-plugin) (98), [CC Blender Skill](https://github.com/RobLe3/cc-blender-skill) (30),
-and Blender MCP's own usage guide (1). Ultron's agent picks the right one itself.
+[EL4CTEO Blender Skills](https://github.com/EL4CTEO/blender-skills) (28), [Blender Agent Skills](https://github.com/oh-ashen-one/blender-agent-skills) (4 of 5: staged building, isolated sessions, visual checks),
+[Blender MCP Skill](https://github.com/zq940222/blender-mcp-skill) (1, Apache-2.0), and Blender MCP's own usage guide (1). Ultron's agent picks the right one itself.
+Some of these skills name tools from another Blender MCP (`execute_blender_code`, `get_scene_info`); Ultron's Blender MCP has the same abilities as `blender_execute_python` and `blender_get_objects_summary`.
+One Blender Agent Skills skill (staged scene construction) is skipped: its file has no `name` field.
 
 **Blender Copilot (optional, a Blender add-on):** [Blender-Copilot](https://github.com/halilogia/Blender-Copilot) is GPL-3.0 and runs inside Blender.
 Download it from its page and install it in Blender (Edit → Preferences → Add-ons → Install from Disk).
 
-**Not included:** [Blender Agent](https://github.com/hotspoons/blender-agent) has no licence, so its code can't be reused.
+**Not included:** [Blender Agent](https://github.com/hotspoons/blender-agent) has no licence, so its code can't be reused. [Blender MCP Pro](https://github.com/youichi-uda/blender-mcp-pro) is a paid product with a license key and no open licence.
 
 Good to know:
 

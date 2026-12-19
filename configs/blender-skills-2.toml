@@ -1,0 +1,15 @@
+
+# More Blender skill collections (MIT, MIT, Apache-2.0). Kept in their own file so
+# Setup Ultron.cmd can add them to a config.toml that already has the first list.
+# Blender MCP Pro is left out: it is a paid product with no open license.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/oh-ashen-one/blender-agent-skills"
+
+[[skills.sources]]
+source = "github"
+url = "https://github.com/EL4CTEO/blender-skills"
+
+[[skills.sources]]
+source = "github"
+url = "https://github.com/zq940222/blender-mcp-skill"
