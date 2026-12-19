@@ -145,3 +145,25 @@ Good to know:
 - The first subtitle job downloads the speech model (about 500 MB) once.
 - Joining needs clips with the same size and frame rate. Clips from the same phone are fine.
 - [OpenCut](https://github.com/OpenCut-app/OpenCut) (a full timeline editor) and [HyperFrames](https://github.com/heygen-com/hyperframes) (animated graphics) are separate apps. They aren't built into Ultron. Install them from their own pages if you want them.
+
+## 6. Backtesting and quant frameworks
+
+The `quant/` folder is its own small project. The frameworks are installed as packages, never copied into this repo.
+
+**Backtest by voice (VectorBT, installed by setup):**
+*"Ultron, backtest the RSI strategy on TCS over 5 years."* It runs `sma` (20/50 crossover), `rsi` (30/70) or `macd`,
+with 0.1% fees, and compares the result with simply buying and holding. This is research only and never places a trade.
+Past results don't predict the future.
+
+**The other frameworks (optional, install when you want them):**
+
+| Framework | Install | Licence | What for |
+|---|---|---|---|
+| [Backtrader](https://github.com/mementum/backtrader) | `cd quant` then `uv sync --extra backtrader` | GPL-3.0 | Write your own strategies in Python |
+| [Microsoft Qlib](https://github.com/microsoft/qlib) | `uv sync --extra qlib` | MIT | AI quant research. Needs its own data download, see its README |
+| [FinRL](https://github.com/AI4Finance-Foundation/FinRL) | `uv sync --extra finrl` | MIT | Reinforcement-learning trading research (heavy) |
+| [Freqtrade](https://github.com/freqtrade/freqtrade) | `uv sync --extra freqtrade` | GPL-3.0 | Crypto trading bots. Needs exchange API keys |
+| [LEAN](https://github.com/QuantConnect/Lean) | `uv sync --extra lean` | Apache-2.0 | QuantConnect's engine. Needs Docker and a QuantConnect account |
+
+Licence notes: [VectorBT](https://github.com/polakowo/vectorbt) has a "Commons Clause", so it's free for personal use, but you can't sell a product built on it.
+GPL tools are fine for personal use. Only pick them if you plan to share your changes under GPL.

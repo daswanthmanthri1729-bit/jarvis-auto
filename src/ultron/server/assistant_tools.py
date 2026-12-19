@@ -186,6 +186,13 @@ TOOLS = [
         {"live": {"type": "boolean"}},
     ),
     _fn(
+        "backtest_strategy",
+        "Test a trading strategy on a stock's past prices (VectorBT): strategy sma (20/50 crossover), "
+        "rsi (30/70) or macd. Ticker like TCS.NS for NSE or AAPL. Research only.",
+        {"ticker": _S, "strategy": _S, "years": _I},
+        ["ticker"],
+    ),
+    _fn(
         "trade",
         "Buy or sell NSE shares (asks the user first). Paper trading unless the user said "
         "live/real; then a real Zerodha order.",
@@ -604,29 +611,33 @@ def _clipboard() -> str:
     return (r.stdout or "").strip()
 
 
-_TRADING = Path(__file__).resolve().parents[3] / "trading"  # StoMar, see LAPTOP.md
+_REPO = Path(__file__).resolve().parents[3]  # trading/ = StoMar, quant/ = VectorBT; see LAPTOP.md
 
 
 def _stomar(*args: str) -> dict[str, Any]:
-    """Run StoMar's command-line bridge (its own uv project) and return its JSON."""
-    if not _TRADING.exists():
-        return {"error": "The trading folder is missing. See LAPTOP.md."}
+    return _bridge("trading", "ultron_bridge.py", *args)
+
+
+def _bridge(folder: str, script: str, *args: str) -> dict[str, Any]:
+    """Run a command-line bridge in its own uv project and return its JSON."""
+    if not (_REPO / folder).exists():
+        return {"error": f"The {folder} folder is missing. See LAPTOP.md."}
     try:
         r = subprocess.run(
-            ["uv", "run", "python", "ultron_bridge.py", *args],
-            cwd=_TRADING,
+            ["uv", "run", "python", script, *args],
+            cwd=_REPO / folder,
             capture_output=True,
             text=True,
             timeout=180,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
-        return {"error": f"StoMar didn't answer: {type(exc).__name__}"}
+        return {"error": f"The {folder} tool didn't answer: {type(exc).__name__}"}
     lines = (r.stdout or "").strip().splitlines()
     try:
         return json.loads(lines[-1])
     except (IndexError, ValueError):
-        return {"error": "StoMar failed: " + (r.stderr or "no output")[-300:]}
+        return {"error": f"The {folder} tool failed: " + (r.stderr or "no output")[-300:]}
 
 
 # -- dispatcher ------------------------------------------------------------------------
@@ -875,6 +886,11 @@ def run(name: str, args: dict[str, Any], said: str) -> Any:
 
     if name == "stock_signal":
         return _stomar("signal", str(args.get("ticker", "")))
+
+    if name == "backtest_strategy":
+        strategy = str(args.get("strategy", "sma")).lower().strip()
+        years = str(max(1, min(30, int(args.get("years") or 5))))
+        return _bridge("quant", "quant_bridge.py", "backtest", str(args.get("ticker", "")), strategy, "--years", years)
 
     if name == "trading_portfolio":
         live = bool(args.get("live")) and _asked(said, _LIVE_WORDS)

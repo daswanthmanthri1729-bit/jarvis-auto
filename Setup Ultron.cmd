@@ -14,6 +14,10 @@ rem Trading (StoMar) is its own Python project in trading\.
 pushd trading
 uv sync || (popd & goto :fail)
 popd
+rem Backtesting (VectorBT) is its own Python project in quant\.
+pushd quant
+uv sync || (popd & goto :fail)
+popd
 rem Trading skills: add the skill repos to Ultron's config once, then import them.
 set "OJ=%USERPROFILE%\.openjarvis"
 if not exist "%OJ%" mkdir "%OJ%"

@@ -1,0 +1,19 @@
+[project]
+name = "jarvis-quant"
+version = "0.1.0"
+description = "Backtesting and quant research frameworks for Ultron (installed as packages, not copied)"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "vectorbt>=0.26",   # Apache-2.0 + Commons Clause: free for personal use, not for resale
+    "yfinance>=0.2.44",
+]
+
+[project.optional-dependencies]
+backtrader = ["backtrader>=1.9.78"]   # GPL-3.0
+qlib = ["pyqlib>=0.9"]                # MIT, Microsoft
+finrl = ["finrl>=0.3.6"]              # MIT
+freqtrade = ["freqtrade>=2024.1"]     # GPL-3.0, crypto bots
+lean = ["lean>=1.0"]                  # QuantConnect LEAN CLI, needs Docker
+
+[tool.uv]
+package = false
