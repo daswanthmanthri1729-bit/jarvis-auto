@@ -33,6 +33,7 @@ type Line = { role: 'user' | 'ultron' | 'system'; text: string; meta?: string };
 
 const ACCENTS = {
   ultron: { label: 'Ultron red', c: '#ff2a1f' },
+  orange: { label: 'Ultron orange', c: '#ff9a2e' },
   neon: { label: 'Neon blue', c: '#2f9bff' },
   arc: { label: 'Arc cyan', c: '#3ee6ff' },
   crimson: { label: 'Crimson', c: '#ff4d5e' },
@@ -73,7 +74,7 @@ type Settings = {
 };
 
 const DEFAULTS: Settings = {
-  accent: 'neon',
+  accent: 'orange',
   ears: 'browser',
   lang: 'en-IN',
   engine: 'ultron',
@@ -134,9 +135,9 @@ function loadSettings(): Settings {
   try {
     const saved = JSON.parse(localStorage.getItem('ultron.settings') || '{}');
     // Ultron -> Ultron: move old saved settings onto Ultron's voice and colour once.
-    if (saved.ultron !== 2) Object.assign(saved, { ultron: 2, engine: 'ultron', accent: 'neon' });
-    // jarvis-auto: switch everyone to the blue J.A.R.V.I.S. look once; they can pick another theme after.
-    if (saved.jarvisLook !== 1) Object.assign(saved, { jarvisLook: 1, accent: 'neon' });
+    if (saved.ultron !== 2) Object.assign(saved, { ultron: 2, engine: 'ultron', accent: 'orange' });
+    // jarvis-auto: switch everyone to the orange energy-core look once; they can pick another theme after.
+    if (saved.jarvisLook !== 2) Object.assign(saved, { jarvisLook: 2, accent: 'orange' });
     // An older build saved the humanoid as an orb style; it is a separate look now.
     if (saved.orb !== 'neural' && saved.orb !== 'classic') delete saved.orb;
     return { ...DEFAULTS, ...saved };
@@ -2088,17 +2089,19 @@ function Meter({ label, pct, value, spark, mini, warn = 'high' }: { label: strin
 }
 
 const CSS = `
-.jv{--bg:#02060c;--panel:rgba(4,10,18,.42);--line:color-mix(in srgb,var(--acc) 28%,transparent);--text:#e8f4ff;--muted:#95a9c4;
+.jv{--bg:#050200;--panel:rgba(16,8,2,.45);--line:color-mix(in srgb,var(--acc) 28%,transparent);--text:#fff1e0;--muted:#c9a98a;
   position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;color:var(--text);
   background:var(--bg);
   font:15px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-/* jarvis-auto: the HUD picture, alive. Only transform/opacity animate, so it stays cheap on a laptop GPU. */
-.jv::before{content:"";position:absolute;inset:-6%;z-index:-2;pointer-events:none;
-  background:url(/jarvis-hud.jpg) center/cover no-repeat;
-  animation:jv-drift 20s ease-in-out infinite alternate,jv-glow 3.5s ease-in-out infinite}
+/* jarvis-auto: the energy-core picture behind the orb, turning and pulsing. Its square frame is
+   masked off so only the sphere shows. Only transform/opacity animate: cheap on a laptop GPU. */
+.jv::before{content:"";position:absolute;left:50%;top:45%;width:min(118vmin,1100px);aspect-ratio:1;z-index:-2;pointer-events:none;
+  background:url(/ultron-core.jpg) 46% 45%/cover no-repeat;
+  mask:radial-gradient(circle,#000 36%,transparent 60%);
+  transform:translate(-50%,-50%);animation:jv-core 80s linear infinite,jv-glow 3.5s ease-in-out infinite}
 .jv::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 45%,rgba(2,6,12,.3) 0%,rgba(2,6,12,.7) 55%,rgba(0,0,0,.9) 100%)}
-@keyframes jv-drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-3%,2%)}}
+  background:radial-gradient(ellipse at 50% 45%,transparent 0%,rgba(5,2,0,.35) 45%,rgba(0,0,0,.85) 100%)}
+@keyframes jv-core{to{transform:translate(-50%,-50%) rotate(360deg)}}
 @keyframes jv-glow{0%,100%{opacity:.55}50%{opacity:1}}
 .jv-grid::after{content:"";position:absolute;left:0;right:0;top:0;height:22vh;
   background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--acc) 28%,transparent) 50%,transparent);

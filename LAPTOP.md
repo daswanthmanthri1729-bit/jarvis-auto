@@ -168,10 +168,10 @@ Past results don't predict the future.
 Licence notes: [VectorBT](https://github.com/polakowo/vectorbt) has a "Commons Clause", so it's free for personal use, but you can't sell a product built on it.
 GPL tools are fine for personal use. Only pick them if you plan to share your changes under GPL.
 
-## 7. Wake word "Optimus" and the blue look
+## 7. Wake word "Optimus" and the HUD look
 
 - Say **"Optimus"** (or "Hey Optimus, ...") as well as "Ultron". The HUD window jumps to the front, so you see it listen and then answer out loud.
-- The HUD is blue now, with the J.A.R.V.I.S.-style picture (`frontend/public/jarvis-hud.jpg`) behind it. To pick another colour: Settings → Theme.
+- The HUD is orange now, with your energy-core picture (`frontend/public/ultron-core.jpg`) turning slowly behind the orb. To pick another colour: Settings → Theme.
 
 ## 8. Blender
 
