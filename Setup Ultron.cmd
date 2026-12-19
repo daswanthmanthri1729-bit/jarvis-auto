@@ -27,10 +27,8 @@ findstr /c:"claude-trading-skills" "%OJ%\config.toml" >nul 2>&1 || type "configs
 findstr /c:"blender-ai-plugin" "%OJ%\config.toml" >nul 2>&1 || type "configs\blender-skills.toml" >> "%OJ%\config.toml"
 findstr /c:"EL4CTEO/blender-skills" "%OJ%\config.toml" >nul 2>&1 || type "configs\blender-skills-2.toml" >> "%OJ%\config.toml"
 findstr /c:"obra/superpowers" "%OJ%\config.toml" >nul 2>&1 || type "configs\agent-skills.toml" >> "%OJ%\config.toml"
-rem Blender MCP (blender\): Ultron reads mcp-servers.json when config.toml names no MCP servers.
-set "REPO=%~dp0"
-set "REPO=%REPO:\=/%"
-if not exist "%OJ%\mcp-servers.json" echo [{"name": "blender", "command": "uv", "args": ["run", "--no-project", "--with", "mcp~=1.2", "python", "%REPO%blender/blender_mcp_server.py"]}]> "%OJ%\mcp-servers.json"
+rem MCP servers (Blender, Composio, n8n) go in mcp-servers.json; Ultron reads it when config.toml names none.
+uv run python configs\merge_mcp.py || echo Could not add MCP servers. Run "uv run python configs\merge_mcp.py" later.
 uv run ultron skill sync || echo Skill import failed. Run "uv run ultron skill sync" later.
 echo.
 echo Setup done. Next steps are in LAPTOP.md (API key, Telegram, skills, trading, video, Blender).

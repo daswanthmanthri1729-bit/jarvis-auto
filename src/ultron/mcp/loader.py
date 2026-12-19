@@ -31,6 +31,27 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
+def _expand(value):
+    """Fill ${NAME} from the environment or ~/.openjarvis/cloud-keys.env.
+
+    Keeps keys out of mcp-servers.json: write "${COMPOSIO_CONSUMER_KEY}" there
+    and the key itself in the keys file.
+    """
+    if not isinstance(value, str) or "${" not in value:
+        return value
+    import os
+    import re
+
+    from ultron.server.cloud_router import _load_keys
+
+    keys = _load_keys()
+    return re.sub(
+        r"\$\{([A-Za-z0-9_]+)\}",
+        lambda m: os.environ.get(m.group(1)) or keys.get(m.group(1), ""),
+        value,
+    )
+
+
 def load_mcp_tools_from_config(
     mcp_cfg: Any,
     *,
@@ -98,13 +119,23 @@ def load_mcp_tools_from_config(
         try:
             cfg = json.loads(server_cfg) if isinstance(server_cfg, str) else server_cfg
             name = cfg.get("name", "<unnamed>")
-            url = cfg.get("url")
-            token = cfg.get("token")
+            raw = [cfg.get("url"), cfg.get("token"), *(cfg.get("headers") or {}).values()]
+            url = _expand(cfg.get("url"))
+            token = _expand(cfg.get("token"))
+            headers = {k: _expand(v) for k, v in (cfg.get("headers") or {}).items()}
+            # "optional": quietly skip until its ${KEYS} are in the keys file.
+            if cfg.get("optional") and any(
+                isinstance(r, str) and "${" in r and not _expand(r) for r in raw
+            ):
+                logger.info("MCP server '%s' skipped: its key isn't set yet", name)
+                continue
             command = cfg.get("command", "")
             args = cfg.get("args", [])
 
             if url:
-                transport = StreamableHTTPTransport(url=url, token=token)
+                transport = StreamableHTTPTransport(
+                    url=url, token=token, **({"headers": headers} if headers else {})
+                )
             elif command:
                 transport = StdioTransport(command=[command] + args)
             else:
@@ -148,6 +179,15 @@ def load_mcp_tools_from_config(
                 discovered = [t for t in discovered if t.spec.name not in exclude_tools]
             if allowed_names:
                 discovered = [t for t in discovered if t.spec.name in allowed_names]
+            # "confirm": every tool from this server asks before it runs, except
+            # the read-only ones listed in "no_confirm".
+            if cfg.get("confirm"):
+                import dataclasses
+
+                no_confirm = set(cfg.get("no_confirm", []))
+                for t in discovered:
+                    if t.spec.name not in no_confirm:
+                        t._spec = dataclasses.replace(t.spec, requires_confirmation=True)
 
             tools.extend(discovered)
             logger.info(

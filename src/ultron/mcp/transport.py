@@ -269,6 +269,7 @@ class StreamableHTTPTransport(MCPTransport):
         url: str,
         *,
         token: Optional[str] = None,
+        headers: Optional[dict] = None,
         connect_timeout: float = 10.0,
         request_timeout: float = 60.0,
     ) -> None:
@@ -276,6 +277,9 @@ class StreamableHTTPTransport(MCPTransport):
 
         self._url = url
         self._token = token
+        # Extra headers some servers want instead of a Bearer token
+        # (e.g. Composio's x-consumer-api-key). Empty values are dropped.
+        self._extra_headers = {k: v for k, v in (headers or {}).items() if v}
         self._session_id: Optional[str] = None
         self._client = httpx.Client(
             timeout=httpx.Timeout(
@@ -309,6 +313,7 @@ class StreamableHTTPTransport(MCPTransport):
         }
         if self._token:
             headers["Authorization"] = f"Bearer {self._token}"
+        headers.update(self._extra_headers)
         if self._session_id is not None:
             headers["Mcp-Session-Id"] = self._session_id
         return headers

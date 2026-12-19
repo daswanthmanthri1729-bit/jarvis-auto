@@ -303,6 +303,16 @@ _MEMORY_TOOLS = frozenset(
 _CHANNEL_TOOLS = frozenset({"channel_send", "channel_list", "channel_status"})
 
 
+def _ask_terminal(prompt: str) -> bool:
+    """Tools marked "ask first" (shell commands, app actions) ask on the terminal.
+
+    No terminal to answer on means no. (This used to answer yes to everything.)
+    """
+    from ultron.agents.team import ask_terminal
+
+    return ask_terminal(prompt)
+
+
 def _build_tools(
     tool_names: list[str],
     config,
@@ -442,7 +452,7 @@ def _run_agent(
                 capability_policy=capability_policy,
                 agent_id=getattr(agent_cls, "agent_id", agent_name),
                 interactive=True,
-                confirm_callback=lambda prompt: True,
+                confirm_callback=_ask_terminal,
             )
             skill_manager = SkillManager(
                 bus,
@@ -480,7 +490,7 @@ def _run_agent(
         agent_kwargs["tools"] = tools
         agent_kwargs["max_turns"] = config.agent.max_turns
         agent_kwargs["interactive"] = True
-        agent_kwargs["confirm_callback"] = lambda prompt: True
+        agent_kwargs["confirm_callback"] = _ask_terminal
         agent_kwargs["agent_id"] = agent_name
         if capability_policy is not None:
             agent_kwargs["capability_policy"] = capability_policy

@@ -277,9 +277,12 @@ class TestAskAgentOption:
         agent_setup,
         tools_enabled,
         agent_tools,
+        monkeypatch,
     ):
         agent_setup.config.tools.enabled = tools_enabled
         agent_setup.config.agent.tools = agent_tools
+        # The tool asks first; answer yes, as the owner would on the terminal.
+        monkeypatch.setattr(_ask_mod, "_ask_terminal", lambda prompt: True)
 
         result = runner.invoke(
             cli,
@@ -289,6 +292,14 @@ class TestAskAgentOption:
         assert result.exit_code == 0
         assert "executed!" in result.output
         agent_setup.engine.generate.assert_not_called()
+
+    def test_ask_first_tool_refused_without_terminal(self, runner, agent_setup):
+        """No terminal to answer on (CliRunner has none) means no."""
+        agent_setup.config.tools.enabled = ["dangerous"]
+        result = runner.invoke(cli, ["ask", "--agent", "confirming_agent", "Hello"])
+        assert result.exit_code == 0
+        assert "executed!" not in result.output
+        assert "denied" in result.output
 
 
 class TestAskSkillsAndTraces:

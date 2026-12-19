@@ -271,3 +271,22 @@ The team works in the background. When it's done, Ultron says a short summary, s
 - By voice, the Software Engineer works in its own folder, `%USERPROFILE%\UltronWorkspace`, never in Ultron's own code.
 - Every other question the team would ask mid-run is answered **no**: shell commands (the Video Editor's), and risky members the Chief of Staff tries to bring in. The report says so. For those, type `uv run ultron team "..."` in a terminal and answer each question there.
 
+## 12. Your apps through Composio, and your n8n workflows
+
+`Setup Ultron.cmd` adds both to `%USERPROFILE%\.openjarvis\mcp-servers.json`. Each stays off until you put its key in `%USERPROFILE%\.openjarvis\cloud-keys.env` (on the laptop, never in a chat).
+
+**Composio** (MIT): Gmail, Slack, Notion, GitHub, Google Sheets and hundreds more apps.
+1. Sign in at [dashboard.composio.dev](https://dashboard.composio.dev), open **AI Clients setup** (Composio Connect), and copy your **consumer API key**.
+2. Add this line to `cloud-keys.env`: `COMPOSIO_CONSUMER_KEY=your-key`
+3. Try: `uv run ultron ask "Find my 3 most recent unread emails"`. The first time you use an app, Composio gives you a sign-in link for that app.
+
+**n8n** (Sustainable Use License: free for your own use): run your own n8n workflows.
+1. In n8n, add an **MCP Server Trigger** node to a workflow, connect the tools you want Ultron to use, set **Authentication** to **Bearer Auth** with a long random token, and activate the workflow.
+2. Copy the trigger's **Production URL**, then add to `cloud-keys.env`:
+   `N8N_MCP_URL=https://your-n8n/mcp/your-path` and `N8N_MCP_TOKEN=your-token`
+
+**Safety:**
+- Anything that acts in your apps or runs a workflow **asks you first** on the terminal. Composio's search, schema and sign-in-link tools only look things up, so they don't ask.
+- With no terminal to answer on, the answer is no. `ultron ask` used to answer yes to every such question by itself; it now really asks you (this also covers `shell_exec`).
+- These work when you type (`ultron ask`, `ultron chat`), and for team members whose template lists them. They don't work by voice yet.
+
