@@ -1,0 +1,26 @@
+
+# Trading and finance skill collections (all MIT). Setup Ultron.cmd appends this to
+# %USERPROFILE%\.openjarvis\config.toml once, then runs: uv run ultron skill sync
+[[skills.sources]]
+source = "github"
+url = "https://github.com/TraderMonty/claude-trading-skills"
+
+[[skills.sources]]
+source = "github"
+url = "https://github.com/Jakeschincariol/day-trader-skill"
+
+[[skills.sources]]
+source = "github"
+url = "https://github.com/reddygopalkrishna/trading-skills"
+
+[[skills.sources]]
+source = "github"
+url = "https://github.com/Kryhr/26-quant-trading-skills"
+
+[[skills.sources]]
+source = "github"
+url = "https://github.com/OctagonAI/skills"
+
+[[skills.sources]]
+source = "github"
+url = "https://github.com/JoelLewis/finance_skills"

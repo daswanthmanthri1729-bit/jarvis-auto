@@ -13,6 +13,11 @@ rem Trading (StoMar) is its own Python project in trading\.
 pushd trading
 uv sync || (popd & goto :fail)
 popd
+rem Trading skills: add the skill repos to Ultron's config once, then import them.
+set "OJ=%USERPROFILE%\.openjarvis"
+if not exist "%OJ%" mkdir "%OJ%"
+findstr /c:"claude-trading-skills" "%OJ%\config.toml" >nul 2>&1 || type "configs\trading-skills.toml" >> "%OJ%\config.toml"
+uv run ultron skill sync || echo Skill import failed. Run "uv run ultron skill sync" later.
 echo.
 echo Setup done. Next steps are in LAPTOP.md (API key, Telegram, OpenClaw skills, trading).
 echo Then double-click "Start Ultron.cmd".

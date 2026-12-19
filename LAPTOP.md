@@ -90,3 +90,32 @@ uv run src/automation/run_daily.py --backfill
 To turn live trading off again, delete the `STOMAR_LIVE_TRADING=true` line from `.env`.
 
 StoMar's own dashboard (`trading\start_dev.bat`) uses the same ports as Ultron (8000 and 5173), so close Ultron before you open it.
+
+## 4. Trading and finance skills (307 skills)
+
+`Setup Ultron.cmd` adds these skill collections (all MIT) to `%USERPROFILE%\.openjarvis\config.toml` (see `configs/trading-skills.toml`) and imports them:
+
+| Collection | Skills | What for |
+|---|---|---|
+| [TraderMonty claude-trading-skills](https://github.com/TraderMonty/claude-trading-skills) | 86 | Technical analysis, screening, market breadth, regime, position sizing, journaling |
+| [Day Trader Skill](https://github.com/Jakeschincariol/day-trader-skill) | 11 | Scanner, entry/exit timing, news, budget, risk (US market) |
+| [reddygopalkrishna trading-skills](https://github.com/reddygopalkrishna/trading-skills) | 21 | Indicators, patterns, F&O, scanning, backtesting |
+| [26 quant trading skills](https://github.com/Kryhr/26-quant-trading-skills) | 31 | Quant strategy design, portfolio construction, overfitting checks |
+| [Octagon AI skills](https://github.com/OctagonAI/skills) | 67 | Company and market research (needs a free Octagon API key, see its README) |
+| [finance_skills](https://github.com/JoelLewis/finance_skills) | 91 | Financial-services analysis |
+
+Use them by typing to Ultron's agent, which picks the right skill itself:
+
+```bat
+uv run ultron ask "Use the market regime skill: is the market risk-on today?"
+uv run ultron chat
+uv run ultron skill list
+```
+
+Good to know:
+
+- These skills work with Ultron's typed agent (`ultron ask` / `ultron chat`), not yet with the voice orb.
+- Their helper scripts are **not** imported, for safety. Skills that need them work as instructions only. To import a collection's scripts, read them first, then run `uv run ultron skill sync --with-scripts`.
+- Some skills expect paid data APIs (for example FMP or Octagon keys). Their own README says which.
+- Many are written for the US market. For NSE orders, use StoMar (section 3).
+- To update them later: `uv run ultron skill sync`.
