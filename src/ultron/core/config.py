@@ -988,7 +988,13 @@ class MCPConfig:
     """MCP (Model Context Protocol) settings."""
 
     enabled: bool = True
-    servers: str = ""  # JSON list of MCP server configs
+    servers: str = field(default_factory=lambda: _default_mcp_servers())  # JSON list or file
+
+
+def _default_mcp_servers() -> str:
+    """jarvis-auto: use mcp-servers.json in the config dir (Setup Ultron.cmd writes it for
+    Blender MCP) when config.toml names no servers."""
+    return "mcp-servers.json" if (get_config_dir() / "mcp-servers.json").is_file() else ""
 
 
 _MAX_EXTERNAL_JSON_BYTES = 4 * 1024 * 1024

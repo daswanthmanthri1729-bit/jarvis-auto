@@ -22,9 +22,14 @@ rem Trading skills: add the skill repos to Ultron's config once, then import the
 set "OJ=%USERPROFILE%\.openjarvis"
 if not exist "%OJ%" mkdir "%OJ%"
 findstr /c:"claude-trading-skills" "%OJ%\config.toml" >nul 2>&1 || type "configs\trading-skills.toml" >> "%OJ%\config.toml"
+findstr /c:"blender-ai-plugin" "%OJ%\config.toml" >nul 2>&1 || type "configs\blender-skills.toml" >> "%OJ%\config.toml"
+rem Blender MCP (blender\): Ultron reads mcp-servers.json when config.toml names no MCP servers.
+set "REPO=%~dp0"
+set "REPO=%REPO:\=/%"
+if not exist "%OJ%\mcp-servers.json" echo [{"name": "blender", "command": "uv", "args": ["run", "--no-project", "--with", "mcp~=1.2", "python", "%REPO%blender/blender_mcp_server.py"]}]> "%OJ%\mcp-servers.json"
 uv run ultron skill sync || echo Skill import failed. Run "uv run ultron skill sync" later.
 echo.
-echo Setup done. Next steps are in LAPTOP.md (API key, Telegram, OpenClaw skills, trading).
+echo Setup done. Next steps are in LAPTOP.md (API key, Telegram, skills, trading, video, Blender).
 echo Then double-click "Start Ultron.cmd".
 pause
 exit /b 0

@@ -172,3 +172,31 @@ GPL tools are fine for personal use. Only pick them if you plan to share your ch
 
 - Say **"Optimus"** (or "Hey Optimus, ...") as well as "Ultron". The HUD window jumps to the front, so you see it listen and then answer out loud.
 - The HUD is blue now, with the J.A.R.V.I.S.-style picture (`frontend/public/jarvis-hud.jpg`) behind it. To pick another colour: Settings → Theme.
+
+## 8. Blender
+
+Install [Blender](https://www.blender.org/download/) 5.1 or newer first.
+
+**Blender MCP: Ultron's agent controls Blender directly.**
+The `blender/` folder is [vinhelysia/blender-mcp](https://github.com/vinhelysia/blender-mcp) (MIT, commit `a23c7fc`), with 26 tools.
+`Setup Ultron.cmd` registers it in `%USERPROFILE%\.openjarvis\mcp-servers.json`. One-time step in Blender:
+Edit → Preferences → Extensions → Get Extensions → search **"MCP"** → install the official Blender Lab MCP extension → enable it → click **Start MCP Server**.
+Then type, for example:
+
+```bat
+uv run ultron ask "In Blender, add a cube and a camera looking at it, then render a preview"
+```
+
+**Blender skills (129, all MIT), imported by setup:**
+[Blender AI Plugin](https://github.com/proyecto26/blender-ai-plugin) (98), [CC Blender Skill](https://github.com/RobLe3/cc-blender-skill) (30),
+and Blender MCP's own usage guide (1). Ultron's agent picks the right one itself.
+
+**Blender Copilot (optional, a Blender add-on):** [Blender-Copilot](https://github.com/halilogia/Blender-Copilot) is GPL-3.0 and runs inside Blender.
+Download it from its page and install it in Blender (Edit → Preferences → Add-ons → Install from Disk).
+
+**Not included:** [Blender Agent](https://github.com/hotspoons/blender-agent) has no licence, so its code can't be reused.
+
+Good to know:
+
+- Blender control works through typing (`ultron ask` / `ultron chat`), not the voice orb. By voice, Pilot mode can still click around Blender's window.
+- If you already had a `mcp-servers.json`, setup leaves it alone. Add the `blender` entry from `Setup Ultron.cmd` to it yourself.

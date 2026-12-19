@@ -1,0 +1,14 @@
+
+# Blender skill collections (all MIT). Setup Ultron.cmd appends this to
+# %USERPROFILE%\.openjarvis\config.toml once, then runs: uv run ultron skill sync
+[[skills.sources]]
+source = "github"
+url = "https://github.com/proyecto26/blender-ai-plugin"
+
+[[skills.sources]]
+source = "github"
+url = "https://github.com/RobLe3/cc-blender-skill"
+
+[[skills.sources]]
+source = "github"
+url = "https://github.com/vinhelysia/blender-mcp"
